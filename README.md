@@ -1,11 +1,11 @@
-# Claro Órion Eva — Versão de Teste Interativa
+# Claro Órion — Sistema de Vendas + Eva V2 (Demo Interativa)
 
-Sistema comercial completo combinando **Eva V2 (SDR de WhatsApp com IA 24/7)**, **CRM Órion V2 com Garimpo Inteligente**, **Simulador de Ofertas** e **Central de Quebra de Objeções**.
+Versão de teste pública baseada na estética e estrutura atualizada do **Claro Órion** (`#DA291C`, sidebar dark, workspace claro/escuro e Central Agente Eva V2 no WhatsApp), **sem tela de login** e com **dados 100% fictícios e ilustrativos**.
 
-> **Nota:** Esta é uma versão demonstrativa pública **sem tela de login** e com **dados 100% fictícios e ilustrativos** para exploração livre no navegador.
-
-## Funcionalidades na Demo
-- **Eva V2 — SDR WhatsApp IA:** simulador interativo com qualificação em tempo real, score de lead, regras de garimpo, transbordo humano e envio direto ao CRM.
-- **CRM Órion V2 & Garimpo:** carteira inteligente com filtros, avanço de funil e cadastro de novos leads ilustrativos.
-- **Simulador de Ofertas:** composição de combos móveis + fibra com cálculo automático de mensalidade, custo diário e proposta copiável em 1 clique.
-- **Quebra de Objeções:** busca instantânea por scripts comerciais prontos.
+## Módulos Interativos
+- **Leads e CRM (Lista & Kanban):** gestão de carteira ilustrativa, filtros, avanço de funil e cadastro rápido.
+- **Agente Eva (WhatsApp):** central SDR V2 (Baileys + Gemini + Render/Firestore simulado) com pausa/reativação de standby, chat estilo WhatsApp e envio de lead qualificado ao CRM.
+- **Garimpo & Anti-Churn:** oportunidades de troca de aparelho, recuperação de orçamentos e retenção.
+- **Gerador de Propostas:** composição de 500 Mega / 1 Giga, Móvel Pós/Controle e adicionais (Claro TV+ Box, Max, Premiere, Telecine) com cálculo diário.
+- **Instalações & Comissão (24h Úteis):** acompanhamento pós-venda e liberação de comissão.
+- **Quebra de Objeções & Relatórios:** scripts comerciais copiáveis e métricas de meta mensal.
