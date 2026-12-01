@@ -3,759 +3,1123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Órion — Sistema de Vendas (Demo Interativa)</title>
+  <title>Órion — Sistema de Vendas</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <meta name="theme-color" content="#DA291C" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #F3F4F6; color: #1E293B; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #F8FAFC; color: #0F172A; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
-    .wa-bg {
-      background-color: #EFEAE2;
-      background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
-      background-size: 18px 18px;
-    }
-    .dark-mode body, body.dark-mode { background: #0F172A; color: #F1F5F9; }
-    body.dark-mode .card-surface { background: #1E293B !important; border-color: #334155 !important; color: #F1F5F9 !important; }
-    body.dark-mode .topbar-surface { background: #1E293B !important; border-color: #334155 !important; }
-    body.dark-mode .text-main { color: #F8FAFC !important; }
-    body.dark-mode .text-muted { color: #94A3B8 !important; }
-    body.dark-mode .input-surface { background: #0F172A !important; border-color: #334155 !important; color: #F8FAFC !important; }
+    .wa-bg { background-color: #EFEAE2; background-image: radial-gradient(rgba(15,23,42,0.05) 1px, transparent 1px); background-size: 18px 18px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased">
-  <!-- Demo Notice Banner -->
-  <div class="sticky top-0 z-50 bg-[#0F172A] text-white px-4 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-red-500/40">
-    <div class="flex items-center gap-2">
-      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-      <span>
-        <strong class="text-[#FCA5A5]">MODO DEMONSTRAÇÃO ONLINE:</strong>
-        Versão de teste interativa do <strong>Claro Órion + Eva V2</strong> com dados 100% fictícios · Sem tela de login.
-      </span>
+<body class="min-h-screen flex antialiased text-slate-900 bg-[#F8FAFC]">
+
+  <!-- ==================== SIDEBAR ORIGINAL ÓRION ==================== -->
+  <aside class="hidden lg:flex lg:flex-col w-[228px] bg-[#0F172A] text-white shrink-0 fixed inset-y-0 left-0 z-40">
+    <!-- Logo ÓRION -->
+    <div class="px-5 py-6 text-center border-b border-slate-800/80">
+      <div class="text-2xl font-black tracking-tight text-white leading-none">ÓRION</div>
+      <div class="text-[9px] font-semibold tracking-[0.26em] text-slate-400 uppercase mt-1.5">SISTEMA DE VENDAS</div>
     </div>
-    <div class="flex items-center gap-2">
-      <button id="btn-toggle-dark" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold cursor-pointer">
-        <i data-lucide="moon" class="w-3 h-3"></i>
-        <span>Tema</span>
+
+    <!-- 13 Menu Items Exact Match -->
+    <nav id="desktop-nav" class="flex-1 px-3 py-4 space-y-1 overflow-y-auto text-[13px]">
+      <button type="button" data-view="clients" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold transition cursor-pointer bg-[#DA291C] text-white shadow-md shadow-red-950/30">
+        <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>Meus Leads &amp; CRM</span>
       </button>
-      <button id="btn-reset-demo" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#DA291C] hover:bg-[#B71C1C] text-[11px] font-bold cursor-pointer">
-        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
-        <span>Resetar Demo</span>
+      <button type="button" data-view="messages" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="message-square" class="w-4 h-4 shrink-0"></i><span>Propostas &amp; Venda</span>
       </button>
+      <button type="button" data-view="installations" class="nav-btn w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <span class="flex items-center gap-3"><i data-lucide="wrench" class="w-4 h-4 shrink-0"></i><span>Instalações</span></span>
+        <span id="nav-inst-badge" class="w-5 h-5 rounded-full bg-[#DA291C] text-white text-[10px] font-bold flex items-center justify-center">2</span>
+      </button>
+      <button type="button" data-view="checklist" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i><span>Checklist</span>
+      </button>
+      <button type="button" data-view="templates" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i><span>Padrões de Texto</span>
+      </button>
+      <button type="button" data-view="objections" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i><span>Quebra de Objeções</span>
+      </button>
+      <button type="button" data-view="pricing" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="dollar-sign" class="w-4 h-4 shrink-0"></i><span>Serviços e Preços</span>
+      </button>
+      <button type="button" data-view="disparador" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="send" class="w-4 h-4 shrink-0"></i><span>Disparador de Ofertas</span>
+      </button>
+      <button type="button" data-view="garimpo" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="zap" class="w-4 h-4 shrink-0"></i><span>Garimpo &amp; Anti-Churn</span>
+      </button>
+      <button type="button" data-view="eva" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i><span>Agente Eva (WhatsApp)</span>
+      </button>
+      <button type="button" data-view="history" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="history" class="w-4 h-4 shrink-0"></i><span>Histórico</span>
+      </button>
+      <button type="button" data-view="reports" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="bar-chart-2" class="w-4 h-4 shrink-0"></i><span>Relatórios</span>
+      </button>
+      <button type="button" data-view="backup" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium transition cursor-pointer text-slate-400 hover:bg-slate-800/80 hover:text-white">
+        <i data-lucide="hard-drive" class="w-4 h-4 shrink-0"></i><span>Backup Local</span>
+      </button>
+    </nav>
+
+    <div class="p-3 border-t border-slate-800/80">
+      <button id="btn-reset-demo" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Resetar Demo</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Mobile Sidebar Drawer -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden bg-black/60">
+    <div class="w-64 h-full bg-[#0F172A] text-white flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="text-xl font-black tracking-tight">ÓRION</div>
+          <div class="text-[9px] tracking-[0.22em] text-slate-400 uppercase">SISTEMA DE VENDAS</div>
+        </div>
+        <button id="btn-close-mobile" type="button" class="p-1.5 text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="mobile-nav-clone" class="flex-1 p-3 space-y-1 overflow-y-auto text-[13px]"></div>
     </div>
   </div>
 
-  <div class="flex-1 flex min-h-0">
-    <!-- Desktop Sidebar (Estética Real Claro Órion: Dark Slate + #DA291C Active) -->
-    <aside id="sidebar" class="hidden lg:flex lg:flex-col w-64 bg-gray-900 text-white border-r border-gray-800 shrink-0 sticky top-8 h-[calc(100vh-2rem)]">
-      <div class="p-5 border-b border-gray-800 flex items-center gap-3">
-        <img src="./icon-192.png" alt="Órion" class="w-10 h-10 rounded-xl shadow-md object-cover bg-[#DA291C]" onerror="this.style.display='none'" />
-        <div class="min-w-0">
-          <div class="text-lg font-black tracking-tight text-white leading-none">Claro Órion</div>
-          <div class="text-[11px] text-gray-400 font-medium mt-0.5">Sistema de Vendas · Eva V2</div>
-        </div>
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="flex-1 lg:pl-[228px] flex flex-col min-w-0 min-h-screen">
+    <!-- Top White Header (Exact Match) -->
+    <header class="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="btn-open-mobile" type="button" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer" aria-label="Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <h1 id="topbar-title" class="text-base sm:text-xl font-bold text-slate-900 truncate">Gestão de Leads e CRM</h1>
+        <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
+          ● Modo Demo (Dados Ilustrativos · Sem Login)
+        </span>
       </div>
-
-      <nav class="flex-1 p-3 space-y-1.5 overflow-y-auto" id="desktop-nav">
-        <button type="button" data-view="clients" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl transition font-bold text-sm bg-[#DA291C] text-white shadow-lg shadow-red-900/20 cursor-pointer">
-          <span class="flex items-center gap-3"><i data-lucide="users" class="w-[18px] h-[18px]"></i><span>Leads e CRM</span></span>
-          <span id="nav-badge-clients" class="text-[11px] px-2 py-0.5 rounded-full bg-black/25">6</span>
+      <div class="flex items-center gap-3 shrink-0">
+        <button type="button" onclick="setView('eva')" class="relative w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer" title="Notificações Eva V2">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span class="absolute -top-0.5 -right-0.5 px-1.5 py-0.2 rounded-full bg-[#DA291C] text-white text-[9px] font-bold">2</span>
         </button>
-        <button type="button" data-view="eva" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl transition font-bold text-sm text-gray-400 hover:bg-gray-800 hover:text-white cursor-pointer">
-          <span class="flex items-center gap-3"><i data-lucide="bot" class="w-[18px] h-[18px]"></i><span>Agente Eva (WhatsApp)</span></span>
-          <span id="nav-eva-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        </button>
-        <button type="button" data-view="garimpo" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition font-bold text-sm text-gray-400 hover:bg-gray-800 hover:text-white cursor-pointer">
-          <i data-lucide="sparkles" class="w-[18px] h-[18px]"></i>
-          <span>Garimpo &amp; Anti-Churn</span>
-        </button>
-        <button type="button" data-view="messages" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition font-bold text-sm text-gray-400 hover:bg-gray-800 hover:text-white cursor-pointer">
-          <i data-lucide="calculator" class="w-[18px] h-[18px]"></i>
-          <span>Gerador de Propostas</span>
-        </button>
-        <button type="button" data-view="installations" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl transition font-bold text-sm text-gray-400 hover:bg-gray-800 hover:text-white cursor-pointer">
-          <span class="flex items-center gap-3"><i data-lucide="wrench" class="w-[18px] h-[18px]"></i><span>Instalações &amp; Comissão</span></span>
-          <span id="nav-badge-inst" class="text-[11px] px-2 py-0.5 rounded-full bg-white/10">3</span>
-        </button>
-        <button type="button" data-view="objections" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition font-bold text-sm text-gray-400 hover:bg-gray-800 hover:text-white cursor-pointer">
-          <i data-lucide="shield-alert" class="w-[18px] h-[18px]"></i>
-          <span>Quebra de Objeções</span>
-        </button>
-        <button type="button" data-view="reports" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition font-bold text-sm text-gray-400 hover:bg-gray-800 hover:text-white cursor-pointer">
-          <i data-lucide="bar-chart-3" class="w-[18px] h-[18px]"></i>
-          <span>Relatórios e Métricas</span>
-        </button>
-      </nav>
-
-      <div class="p-4 border-t border-gray-800">
-        <div class="p-3 rounded-xl bg-gray-800/70 border border-gray-700/80">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-gray-400 font-semibold">Consultor Demo</span>
-            <span class="text-emerald-400 font-bold">● Online</span>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-[#DA291C] text-white font-bold text-sm flex items-center justify-center shadow-xs">A</div>
+          <div class="hidden sm:block leading-tight">
+            <div class="text-xs font-bold text-slate-900">Operador Demo</div>
+            <div class="text-[10px] font-semibold text-slate-400 uppercase">MODO TESTE</div>
           </div>
-          <div class="text-xs font-bold text-white mt-1">Visitante · Acesso Livre</div>
-          <div class="text-[10px] text-gray-400 mt-0.5">Ambiente 100% simulado</div>
         </div>
       </div>
-    </aside>
+    </header>
 
-    <!-- Mobile Drawer -->
-    <div id="mobile-drawer" class="fixed inset-0 z-50 hidden lg:hidden bg-black/60 backdrop-blur-xs">
-      <div class="w-72 h-full bg-gray-900 text-white p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between pb-3 border-b border-gray-800">
-          <div class="flex items-center gap-2.5">
-            <img src="./icon-192.png" alt="Órion" class="w-8 h-8 rounded-lg bg-[#DA291C]" onerror="this.style.display='none'" />
-            <span class="font-black text-base">Claro Órion</span>
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed top-20 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+    <!-- Content Area -->
+    <main class="flex-1 p-4 sm:p-6 pb-20 space-y-5 max-w-[1440px] w-full mx-auto">
+
+      <!-- ==================== 1. MEUS LEADS & CRM ==================== -->
+      <section id="view-clients" class="view-section space-y-4">
+        <!-- Top Right Action Bar (Exact Match) -->
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <div class="inline-flex rounded-xl bg-white border border-slate-200 p-0.5 shadow-2xs">
+            <button type="button" id="btn-mode-list" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-900 cursor-pointer">Lista</button>
+            <button type="button" id="btn-mode-kanban" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 cursor-pointer">Funil</button>
           </div>
-          <button id="btn-close-mobile" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
-        </div>
-        <div id="mobile-nav-clone" class="space-y-1.5 flex-1 overflow-y-auto"></div>
-      </div>
-    </div>
-
-    <!-- Main Content Column -->
-    <div class="flex-1 min-w-0 flex flex-col">
-      <!-- White Top Header (Real Orion Style) -->
-      <header class="topbar-surface sticky top-8 z-30 h-14 bg-white border-b border-gray-200 px-4 sm:px-6 flex items-center justify-between gap-3 shadow-xs">
-        <div class="flex items-center gap-3 min-w-0">
-          <button id="btn-open-mobile" type="button" class="lg:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 cursor-pointer" aria-label="Menu">
-            <i data-lucide="menu" class="w-5 h-5"></i>
+          <button type="button" id="btn-fila-ataque" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-[#DA291C] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i><span>Fila de Ataque de Hoje (<span id="fila-count">4</span>)</span>
           </button>
-          <h1 id="topbar-title" class="text-base sm:text-xl font-bold text-gray-800 text-main truncate">Gestão de Leads e CRM</h1>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span id="topbar-eva-badge">Eva Conectada</span>
-          </span>
-          <button id="btn-new-client" type="button" class="px-3.5 py-2 rounded-xl bg-[#DA291C] hover:bg-[#B71C1C] text-white text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer transition-colors">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Novo Lead</span>
+          <button type="button" id="btn-filter-gold" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500"></i><span>Filtrar Ouro</span>
+          </button>
+          <button type="button" onclick="showToast('Importação Excel/CSV disponível na versão completa.')" class="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Importar Lista</span>
+          </button>
+          <button type="button" id="btn-open-new-client" class="px-4 py-2 rounded-xl bg-[#DA291C] hover:bg-[#B71C1C] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
+            <i data-lucide="plus" class="w-4 h-4"></i><span>Novo Cliente</span>
           </button>
         </div>
-      </header>
 
-      <!-- Views Container -->
-      <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-5">
+        <!-- Agenda do Dinheiro — Red Gradient Banner (Exact Match) -->
+        <div class="rounded-2xl bg-gradient-to-r from-[#DA291C] via-[#C81E1E] to-[#991B1B] text-white p-5 shadow-md">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2 font-bold text-sm sm:text-base">
+              <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+              <span>Agenda do Dinheiro - Retornos de Hoje (<span id="agenda-dinheiro-count">1</span>)</span>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-black/20 text-[11px] font-semibold">Prioridade Máxima</span>
+          </div>
+          <div id="agenda-dinheiro-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
 
-        <!-- ==================== VIEW 1: CLIENTS / CRM ==================== -->
-        <section id="view-clients" class="view-section space-y-5">
-          <!-- KPI Cards -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="card-surface bg-white rounded-2xl p-4 border border-gray-200 shadow-xs">
-              <div class="text-xs font-semibold text-gray-500 text-muted">Total na Carteira</div>
-              <div id="kpi-total" class="text-2xl font-black text-gray-900 text-main mt-1 tabular-nums">6</div>
-              <div class="text-[11px] text-emerald-600 font-semibold mt-0.5">Sincronizado com Eva V2</div>
-            </div>
-            <div class="card-surface bg-white rounded-2xl p-4 border border-gray-200 shadow-xs">
-              <div class="text-xs font-semibold text-gray-500 text-muted">Propostas Enviadas</div>
-              <div id="kpi-props" class="text-2xl font-black text-[#DA291C] mt-1 tabular-nums">2</div>
-              <div class="text-[11px] text-gray-500 text-muted mt-0.5">Em negociação ativa</div>
-            </div>
-            <div class="card-surface bg-white rounded-2xl p-4 border border-gray-200 shadow-xs">
-              <div class="text-xs font-semibold text-gray-500 text-muted">Vendas Fechadas</div>
-              <div id="kpi-closed" class="text-2xl font-black text-emerald-600 mt-1 tabular-nums">2</div>
-              <div class="text-[11px] text-gray-500 text-muted mt-0.5">Meta mensal: 15 vendas</div>
-            </div>
-            <div class="card-surface bg-white rounded-2xl p-4 border border-gray-200 shadow-xs">
-              <div class="text-xs font-semibold text-gray-500 text-muted">Receita Mensal (Funil)</div>
-              <div id="kpi-rev" class="text-2xl font-black text-slate-900 text-main mt-1 tabular-nums">R$ 1.849</div>
-              <div class="text-[11px] text-emerald-600 font-semibold mt-0.5">Dados ilustrativos</div>
-            </div>
+        <!-- Status Pills + Search + Table Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 sm:p-5 space-y-4">
+          <div id="status-pills" class="flex flex-wrap gap-2"></div>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="crm-search" type="text" placeholder="Buscar por nome ou telefone..." class="w-full h-10 pl-10 pr-4 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:border-[#DA291C]" />
           </div>
 
-          <!-- Filters & View Mode -->
-          <div class="card-surface bg-white rounded-2xl p-4 border border-gray-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-              <div class="relative flex-1 min-w-[200px]">
-                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="client-search" type="text" placeholder="Buscar por nome, telefone, plano ou origem..." class="input-surface w-full h-10 pl-9 pr-3 rounded-xl bg-gray-50 border border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-[#DA291C]" />
-              </div>
-              <select id="client-stage-filter" class="input-surface h-10 px-3 rounded-xl bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-700">
-                <option value="all">Todas as etapas</option>
-                <option value="Novo Lead">Novo Lead</option>
-                <option value="Em Atendimento (Eva)">Em Atendimento (Eva)</option>
-                <option value="Proposta Enviada">Proposta Enviada</option>
-                <option value="Agendado na Loja">Agendado na Loja</option>
-                <option value="Venda Fechada">Venda Fechada</option>
-              </select>
-            </div>
-            <div class="inline-flex rounded-xl bg-gray-100 p-1 border border-gray-200">
-              <button type="button" id="mode-list" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-900 shadow-xs cursor-pointer">Lista</button>
-              <button type="button" id="mode-kanban" class="px-3 py-1.5 rounded-lg text-xs font-bold text-gray-500 cursor-pointer">Kanban</button>
-            </div>
-          </div>
-
-          <!-- List View -->
-          <div id="clients-list-wrap" class="card-surface bg-white rounded-2xl border border-gray-200 shadow-xs overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm text-left">
+          <div id="crm-list-view" class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
               <thead>
-                <tr class="border-b border-gray-200 text-[11px] uppercase font-bold text-gray-500 bg-gray-50/70">
-                  <th class="py-3 px-4">Cliente (Ilustrativo)</th>
-                  <th class="py-3 px-4">Interesse / Plano</th>
-                  <th class="py-3 px-4">Etapa</th>
-                  <th class="py-3 px-4">Valor/mês</th>
-                  <th class="py-3 px-4 text-right">Ações</th>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="py-3 px-3">CLIENTE / PERFIL</th>
+                  <th class="py-3 px-3">TELEFONE</th>
+                  <th class="py-3 px-3">DATA RETORNO</th>
+                  <th class="py-3 px-3">STATUS</th>
+                  <th class="py-3 px-3 text-right">AÇÕES</th>
                 </tr>
               </thead>
-              <tbody id="clients-tbody" class="divide-y divide-gray-100"></tbody>
+              <tbody id="crm-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
 
-          <!-- Kanban View -->
-          <div id="clients-kanban-wrap" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
-        </section>
+          <div id="crm-kanban-view" class="hidden grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+        </div>
+      </section>
 
-        <!-- ==================== VIEW 2: AGENTE EVA (WHATSAPP) ==================== -->
-        <section id="view-eva" class="view-section hidden space-y-4">
-          <!-- Exact Real Eva V2 Dark Status Header -->
-          <div class="bg-slate-900 text-white p-4 sm:p-5 rounded-2xl shadow-lg border border-slate-800 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-xl bg-[#DA291C] flex items-center justify-center font-black text-xl shadow">🤖</div>
+      <!-- ==================== 2. PROPOSTAS & VENDA (GERADOR DE PROPOSTAS) ==================== -->
+      <section id="view-messages" class="view-section hidden">
+        <div class="grid lg:grid-cols-12 gap-5">
+          <!-- Left Card -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Selecionar Lead</label>
+              <select id="prop-lead" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-sm text-slate-800"></select>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">Montar Pacote / Oferta</span>
+              <button type="button" onclick="showToast('Plano avulso extra simulado (+R$ 29,90).')" class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-bold cursor-pointer">+ Adicionar Plano Avulso/Extra</button>
+            </div>
+            <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200/80 space-y-2 text-xs font-semibold text-purple-900">
+              <label class="flex items-center gap-2 cursor-pointer"><input id="prop-only-phone" type="checkbox" class="accent-purple-600" /> Apenas Oferta de Aparelho (Desativar Planos)</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="prop-with-phone" type="checkbox" class="accent-purple-600" /> Incluir aparelho junto com o plano (proposta única)</label>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[10px] font-bold uppercase text-slate-500">INTERNET RESIDENCIAL</label>
+                <label class="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md cursor-pointer"><input id="prop-fibra" type="checkbox" checked class="accent-[#DA291C]" /> FIBRA ÓTICA</label>
+              </div>
+              <select id="prop-net" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-sm">
+                <option value="|0">-- Sem Internet --</option>
+                <option value="Internet 500 Mega|99.90" selected>Internet 500 Mega — R$ 99,90</option>
+                <option value="Internet 1 Giga Ultra|149.90">Internet 1 Giga Ultra — R$ 149,90</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="col-span-2">
+                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">TV / STREAMING</label>
+                <select id="prop-tv" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-sm">
+                  <option value="|0">-- Sem TV --</option>
+                  <option value="Claro TV+ Box|69.90">Claro TV+ Box — R$ 69,90</option>
+                  <option value="Claro TV+ Box + Max|99.80">Claro TV+ Box + Max — R$ 99,80</option>
+                </select>
+              </div>
               <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="text-base font-black tracking-tight">Eva V2 — SDR Claro (WhatsApp em Nuvem)</h2>
-                  <span class="bg-red-500/20 text-red-300 border border-red-500/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Baileys + Gemini + Render (Firestore)</span>
-                </div>
-                <p id="eva-hero-status" class="text-xs font-bold text-emerald-400 mt-1">✓ Eva Conectada e Atendendo! · Número Demo: (61) 99999-0000</p>
+                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">PONTOS ADICIONAIS</label>
+                <input id="prop-pts" type="number" min="0" max="5" value="0" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
               </div>
             </div>
-            <button id="btn-toggle-eva-pause" type="button" class="px-4 py-2.5 rounded-xl text-xs font-black text-white shadow bg-amber-600 hover:bg-amber-500 cursor-pointer transition-colors">
-              ⏸ Pausar Eva
+            <div class="grid grid-cols-3 gap-3">
+              <div class="col-span-2">
+                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">PLANO MÓVEL</label>
+                <select id="prop-mob" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-sm">
+                  <option value="|0">-- Sem Móvel --</option>
+                  <option value="Controle 50GB|49.90">Controle 50GB (Combo) — R$ 49,90</option>
+                  <option value="Pós 50GB + Passaporte Américas|119.90" selected>Pós 50GB + Passaporte — R$ 119,90</option>
+                  <option value="Pós 100GB Ultra|169.90">Pós 100GB Ultra — R$ 169,90</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">QTD. DEPENDENTES</label>
+                <input id="prop-deps" type="number" min="0" max="4" value="0" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <div class="text-[10px] font-bold uppercase text-slate-500">VALOR FINAL DA PROPOSTA</div>
+              <div id="prop-total" class="text-3xl font-black text-emerald-600 mt-1 tabular-nums">R$ 219,80</div>
+            </div>
+            <button type="button" onclick="showToast('Opção 2 comparativa pronta para envio.')" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+              + Adicionar Opção 2 para Comparação
             </button>
           </div>
 
-          <!-- Quick Simulation Prompts -->
-          <div class="flex flex-wrap gap-2">
-            <button type="button" class="eva-quick px-3 py-1.5 rounded-xl bg-white border border-gray-200 hover:border-[#DA291C] text-xs font-semibold text-gray-700 cursor-pointer shadow-2xs" data-msg="Quero saber o valor do Combo 1 Giga + Claro TV+ Box">Combo 1 Giga + TV+ Box</button>
-            <button type="button" class="eva-quick px-3 py-1.5 rounded-xl bg-white border border-gray-200 hover:border-[#DA291C] text-xs font-semibold text-gray-700 cursor-pointer shadow-2xs" data-msg="Tenho interesse em portabilidade com desconto em smartphone">Portabilidade + Smartphone</button>
-            <button type="button" class="eva-quick px-3 py-1.5 rounded-xl bg-white border border-gray-200 hover:border-[#DA291C] text-xs font-semibold text-gray-700 cursor-pointer shadow-2xs" data-msg="Achei caro e ainda tenho multa de fidelidade">Objeção: Multa / Preço</button>
-            <button type="button" class="eva-quick px-3 py-1.5 rounded-xl bg-white border border-gray-200 hover:border-emerald-500 text-xs font-semibold text-emerald-700 cursor-pointer shadow-2xs" data-msg="Pode fechar esse combo no meu CPF e agendar instalação!">Fechar &amp; Enviar p/ CRM</button>
-          </div>
-
-          <!-- WhatsApp-Style Chat Panel -->
-          <div class="grid lg:grid-cols-12 gap-4">
-            <div class="lg:col-span-8 card-surface bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden flex flex-col h-[470px]">
-              <div class="px-4 py-3 bg-[#075E54] text-white flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-9 h-9 rounded-full bg-[#DA291C] flex items-center justify-center font-black text-xs">EV</div>
-                  <div>
-                    <div class="text-sm font-bold leading-tight">Eva V2 · Consultora Claro</div>
-                    <div id="wa-subtitle" class="text-[11px] text-emerald-200">online · respondendo em segundos</div>
-                  </div>
-                </div>
-                <button id="btn-eva-push-crm" type="button" class="px-3 py-1.5 rounded-lg bg-[#25D366] hover:brightness-95 text-slate-950 text-xs font-extrabold cursor-pointer">
-                  + Salvar Lead no CRM
-                </button>
-              </div>
-              <div id="eva-chat-box" class="flex-1 overflow-y-auto p-4 space-y-2.5 wa-bg"></div>
-              <form id="eva-chat-form" class="p-3 bg-[#F0F2F5] border-t border-gray-200 flex gap-2">
-                <input id="eva-chat-input" type="text" placeholder="Digite como um cliente no WhatsApp..." class="flex-1 h-10 px-3.5 rounded-xl bg-white border border-gray-300 text-sm text-gray-900 focus:outline-none focus:border-[#DA291C]" />
-                <button type="submit" class="h-10 px-4 rounded-xl bg-[#25D366] hover:brightness-95 text-slate-950 font-extrabold text-xs cursor-pointer">Enviar</button>
-              </form>
-            </div>
-
-            <div class="lg:col-span-4 card-surface bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold uppercase text-gray-500">Inteligência da Eva</span>
-                <span id="eva-score-pill" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800">Score 84/100</span>
-              </div>
-              <div class="w-full h-2.5 rounded-full bg-gray-100 overflow-hidden">
-                <div id="eva-score-bar" class="h-full bg-[#DA291C] transition-all duration-300" style="width: 84%"></div>
-              </div>
-              <div class="space-y-2.5 text-xs">
-                <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
-                  <div class="text-[10px] font-bold uppercase text-gray-500">Intenção Identificada</div>
-                  <div id="eva-intent" class="font-bold text-gray-900 mt-0.5">Combo Fibra 1 Giga + Claro TV+ Box</div>
-                </div>
-                <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
-                  <div class="text-[10px] font-bold uppercase text-gray-500">Oferta Sugerida</div>
-                  <div id="eva-offer" class="font-bold text-[#DA291C] mt-0.5">1 Giga + TV+ Box + Max · R$ 249,90/mês</div>
-                </div>
-                <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
-                  <div class="text-[10px] font-bold uppercase text-gray-500">Próximo Passo</div>
-                  <div class="font-semibold text-gray-700 mt-0.5">Qualificação concluída → pronto para gerar proposta ou salvar na esteira Órion.</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ==================== VIEW 3: GARIMPO & ANTI-CHURN ==================== -->
-        <section id="view-garimpo" class="view-section hidden space-y-4">
-          <div class="card-surface bg-white rounded-2xl p-5 border border-gray-200 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-black text-gray-900 text-main">Garimpo de Base &amp; Recuperação de Orçamentos</h2>
-              <p class="text-xs sm:text-sm text-gray-500 text-muted mt-0.5">Identificação automática de clientes com carência encerrada, elegíveis para troca de aparelho ou orçamentos parados.</p>
-            </div>
-            <span class="px-3 py-1.5 rounded-xl bg-red-50 text-[#DA291C] border border-red-200 text-xs font-bold">4 Oportunidades Ativas</span>
-          </div>
-          <div id="garimpo-grid" class="grid md:grid-cols-2 gap-4"></div>
-        </section>
-
-        <!-- ==================== VIEW 4: GERADOR DE PROPOSTAS ==================== -->
-        <section id="view-messages" class="view-section hidden space-y-4">
-          <div class="grid lg:grid-cols-12 gap-4">
-            <div class="lg:col-span-6 card-surface bg-white rounded-2xl p-5 border border-gray-200 shadow-xs space-y-4">
-              <h2 class="text-base font-black text-gray-900 text-main">Montar Proposta Claro</h2>
+          <!-- Right Card -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
               <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">Nome do Cliente (Ilustrativo)</label>
-                <input id="sim-name" type="text" value="Carlos Henrique" class="input-surface w-full h-10 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm" />
+                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1.5">TEMPLATE DE MENSAGEM</label>
+                <select id="prop-template" class="w-full h-10 px-3 rounded-xl bg-white border border-red-300 text-sm font-semibold text-[#DA291C]"></select>
               </div>
               <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">Banda Larga</label>
-                <select id="sim-net" class="input-surface w-full h-10 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm">
-                  <option value="500 Mega Wi-Fi 6|99.90">500 Mega Wi-Fi 6 (R$ 99,90)</option>
-                  <option value="1 Giga Ultra|149.90" selected>1 Giga Ultra (R$ 149,90)</option>
-                  <option value="Sem Banda Larga|0">Sem Banda Larga</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1">Plano Móvel</label>
-                <select id="sim-mob" class="input-surface w-full h-10 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm">
-                  <option value="Pós 50GB + Apps Ilimitados|119.90">Pós 50GB + Apps Ilimitados (R$ 119,90)</option>
-                  <option value="Pós 100GB + Passaporte Américas|169.90">Pós 100GB + Passaporte Américas (R$ 169,90)</option>
-                  <option value="Controle 25GB|69.90">Controle 25GB (R$ 69,90)</option>
-                  <option value="Sem Móvel|0">Sem Móvel</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1.5">Adicionais TV &amp; Streaming</label>
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                  <label class="flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 cursor-pointer"><input type="checkbox" class="sim-addon accent-[#DA291C]" value="Claro TV+ Box|69.90" checked /> Claro TV+ Box (+R$ 69,90)</label>
-                  <label class="flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 cursor-pointer"><input type="checkbox" class="sim-addon accent-[#DA291C]" value="Max (HBO)|29.90" checked /> Max (HBO) (+R$ 29,90)</label>
-                  <label class="flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 cursor-pointer"><input type="checkbox" class="sim-addon accent-[#DA291C]" value="Premiere|59.90" /> Premiere (+R$ 59,90)</label>
-                  <label class="flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 cursor-pointer"><input type="checkbox" class="sim-addon accent-[#DA291C]" value="Telecine|29.90" /> Telecine (+R$ 29,90)</label>
-                </div>
+                <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1.5">REVISÃO DO TEXTO (EDITÁVEL)</label>
+                <textarea id="prop-text" rows="11" class="w-full p-4 rounded-xl bg-white border border-slate-200 border-l-4 border-l-[#DA291C] text-sm text-slate-800 leading-relaxed focus:outline-none"></textarea>
               </div>
             </div>
-
-            <div class="lg:col-span-6 card-surface bg-white rounded-2xl p-5 border border-gray-200 shadow-xs flex flex-col justify-between gap-4">
-              <div class="space-y-4">
-                <div class="grid grid-cols-2 gap-3">
-                  <div class="p-4 rounded-xl bg-red-50 border border-red-100">
-                    <div class="text-[11px] font-bold text-[#DA291C] uppercase">Total Mensal</div>
-                    <div id="sim-total" class="text-2xl font-black text-gray-900 mt-1 tabular-nums">R$ 369,60</div>
-                  </div>
-                  <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
-                    <div class="text-[11px] font-bold text-emerald-700 uppercase">Custo Diário</div>
-                    <div id="sim-daily" class="text-2xl font-black text-emerald-700 mt-1 tabular-nums">R$ 12,32/dia</div>
-                  </div>
-                </div>
-                <pre id="sim-text" class="whitespace-pre-wrap font-sans text-xs sm:text-sm bg-gray-50 border border-gray-200 rounded-xl p-4 text-gray-800 leading-relaxed"></pre>
-              </div>
-              <button id="btn-copy-prop" type="button" class="w-full py-3 rounded-xl bg-[#DA291C] hover:bg-[#B71C1C] text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors">
-                <i data-lucide="copy" class="w-4 h-4"></i>
-                <span id="copy-prop-label">Copiar Proposta para WhatsApp</span>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-copy-prop" type="button" class="py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copiar</span>
+              </button>
+              <button type="button" onclick="showToast('Simulação: Proposta enviada via WhatsApp!')" class="py-2.5 rounded-xl bg-[#25D366] hover:brightness-95 text-slate-950 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i><span>Enviar WhatsApp</span>
+              </button>
+              <button type="button" onclick="showToast('Resumo de Fechamento copiado para a área de transferência!')" class="py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="file-check" class="w-3.5 h-3.5"></i><span>Resumo de Fechamento</span>
+              </button>
+              <button id="btn-clear-prop" type="button" class="py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-600 inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span>Limpar / Recomeçar</span>
               </button>
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- ==================== VIEW 5: INSTALAÇÕES & COMISSÃO ==================== -->
-        <section id="view-installations" class="view-section hidden space-y-4">
-          <div class="card-surface bg-white rounded-2xl border border-gray-200 shadow-xs overflow-x-auto">
-            <table class="w-full text-xs sm:text-sm text-left">
-              <thead>
-                <tr class="border-b border-gray-200 text-[11px] uppercase font-bold text-gray-500 bg-gray-50/70">
-                  <th class="py-3 px-4">Cliente</th>
-                  <th class="py-3 px-4">Pacote Contratado</th>
-                  <th class="py-3 px-4">Janela 24h Úteis</th>
-                  <th class="py-3 px-4">Comissão Est.</th>
-                  <th class="py-3 px-4">Status</th>
-                  <th class="py-3 px-4 text-right">Ação</th>
-                </tr>
-              </thead>
-              <tbody id="inst-tbody" class="divide-y divide-gray-100"></tbody>
-            </table>
+      <!-- ==================== 3. INSTALAÇÕES & COMISSÃO (24H ÚTEIS) ==================== -->
+      <section id="view-installations" class="view-section hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+          <div>
+            <div class="font-bold text-sm text-slate-900">🔧 Fluxo de Paz de Espírito — Instalações &amp; Rastreio de Comissão (24h Úteis)</div>
+            <p class="text-xs text-slate-500 mt-0.5">Use os botões de confirmação para mover os cards entre as colunas do Kanban. Em caso de desistência, clique em Quebra.</p>
           </div>
-        </section>
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Aguardando Instalação: <span id="inst-c1">1</span></span>
+            <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Aguardando Comissão: <span id="inst-c2">1</span></span>
+            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Concluídos: <span id="inst-c3">3</span></span>
+          </div>
+        </div>
 
-        <!-- ==================== VIEW 6: QUEBRA DE OBJEÇÕES ==================== -->
-        <section id="view-objections" class="view-section hidden space-y-4">
-          <input id="obj-search" type="text" placeholder="Pesquisar objeção (ex: multa, caro, pensar, sinal)..." class="input-surface w-full h-11 px-4 rounded-xl bg-white border border-gray-200 text-sm shadow-2xs focus:outline-none focus:border-[#DA291C]" />
-          <div id="obj-grid" class="grid md:grid-cols-2 gap-4"></div>
-        </section>
+        <div class="grid lg:grid-cols-3 gap-4">
+          <!-- Col 1 Orange -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col">
+            <div class="bg-[#F59E0B] text-white px-4 py-3 flex items-center justify-between">
+              <div><div class="font-black text-xs uppercase">1. AGUARDANDO INSTALAÇÃO</div><div class="text-[10px] text-amber-100">Visitas técnicas e entregas agendadas</div></div>
+              <span id="inst-b1" class="w-6 h-6 rounded-full bg-white/20 font-bold text-xs flex items-center justify-center">1</span>
+            </div>
+            <div id="inst-col-1" class="p-3.5 space-y-3 bg-slate-50/60 flex-1"></div>
+          </div>
 
-        <!-- ==================== VIEW 7: RELATÓRIOS E MÉTRICAS ==================== -->
-        <section id="view-reports" class="view-section hidden space-y-4">
-          <div class="grid md:grid-cols-3 gap-4">
-            <div class="card-surface bg-white rounded-2xl p-5 border border-gray-200 shadow-xs">
-              <div class="text-xs font-bold text-gray-500 uppercase">Meta Mensal (Vendas)</div>
-              <div class="text-3xl font-black text-gray-900 text-main mt-2">73%</div>
-              <div class="w-full h-2.5 rounded-full bg-gray-100 mt-3 overflow-hidden"><div class="h-full bg-[#DA291C]" style="width: 73%"></div></div>
-              <div class="text-xs text-gray-500 mt-2">11 de 15 vendas ilustrativas no mês</div>
+          <!-- Col 2 Blue -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col">
+            <div class="bg-[#2563EB] text-white px-4 py-3 flex items-center justify-between">
+              <div><div class="font-black text-xs uppercase">2. INSTALADO — AGUARDANDO COMISSÃO (24H ÚTEIS)</div><div class="text-[10px] text-blue-100">Prazo de 24h úteis para conferência no sistema</div></div>
+              <span id="inst-b2" class="w-6 h-6 rounded-full bg-white/20 font-bold text-xs flex items-center justify-center">1</span>
             </div>
-            <div class="card-surface bg-white rounded-2xl p-5 border border-gray-200 shadow-xs">
-              <div class="text-xs font-bold text-gray-500 uppercase">Conversão Eva V2 → CRM</div>
-              <div class="text-3xl font-black text-emerald-600 mt-2">38,4%</div>
-              <div class="text-xs text-gray-500 mt-2">Tempo médio de 1ª resposta: 2,8 segundos</div>
+            <div id="inst-col-2" class="p-3.5 space-y-3 bg-slate-50/60 flex-1"></div>
+          </div>
+
+          <!-- Col 3 Green -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col">
+            <div class="bg-[#10B981] text-white px-4 py-3 flex items-center justify-between">
+              <div><div class="font-black text-xs uppercase">3. COMISSÃO CONFIRMADA (CONCLUÍDOS)</div><div class="text-[10px] text-emerald-100">Contratos finalizados — seguro guardar o físico</div></div>
+              <span id="inst-b3" class="w-6 h-6 rounded-full bg-white/20 font-bold text-xs flex items-center justify-center">3</span>
             </div>
-            <div class="card-surface bg-white rounded-2xl p-5 border border-gray-200 shadow-xs">
-              <div class="text-xs font-bold text-gray-500 uppercase">Ticket Médio Combo</div>
-              <div class="text-3xl font-black text-[#DA291C] mt-2">R$ 264,50</div>
-              <div class="text-xs text-gray-500 mt-2">Mix: 1 Giga + Pós + Claro TV+ Box</div>
+            <div id="inst-col-3" class="p-3.5 space-y-3 bg-slate-50/60 flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. CHECKLIST ==================== -->
+      <section id="view-checklist" class="view-section hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-sm text-slate-900">☑ Checklist de Responsabilidades &amp; Rotina Operacional</h2>
+              <p class="text-xs text-slate-500">Liste e marque todas as responsabilidades do dia para garantir que nenhuma entrega ou retorno passe batido.</p>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-chk-reset" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer">↻ Reiniciar Rotina Diária</button>
+              <button id="btn-chk-clear" type="button" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-xs font-bold text-[#DA291C] cursor-pointer">Limpar Concluídas</button>
             </div>
           </div>
-        </section>
-      </main>
-    </div>
+          <div class="flex items-center gap-3">
+            <div class="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden"><div id="chk-bar" class="h-full bg-emerald-500 transition-all" style="width: 75%"></div></div>
+            <span id="chk-progress" class="text-xs font-bold text-slate-700">3/4 concluídas (75%)</span>
+          </div>
+        </div>
+
+        <form id="form-chk" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs grid sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-6">
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">NOVA RESPONSABILIDADE / TAREFA *</label>
+            <input id="chk-input" type="text" required placeholder="Ex: Ligar para cliente confirmar portabilidade às 14h..." class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CATEGORIA</label>
+            <select id="chk-cat" class="w-full h-10 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+              <option>ROTINA DIÁRIA</option><option>INSTALAÇÕES</option><option>COMISSÃO</option><option>PÓS-VENDA</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">PRIORIDADE</label>
+            <select id="chk-prio" class="w-full h-10 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+              <option>ALTA</option><option>NORMAL</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="w-full h-10 rounded-xl bg-[#DA291C] hover:bg-[#B71C1C] text-white text-xs font-bold cursor-pointer">+ Adicionar</button>
+          </div>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+          <div id="chk-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. PADRÕES DE TEXTO ==================== -->
+      <section id="view-templates" class="view-section hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="font-bold text-sm text-slate-800">Padrões Cadastrados (<span id="tpl-count">5</span>)</h2>
+          <div class="flex gap-2">
+            <button type="button" onclick="showToast('Variáveis: [Nome], [Benefícios], [Valor], [Custo diário]')" class="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">+ Gerenciar Variáveis</button>
+            <button type="button" onclick="showToast('Use o Gerador de Propostas para testar e editar qualquer script.')" class="px-3.5 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">+ Novo Padrão</button>
+          </div>
+        </div>
+        <div id="templates-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== 6. QUEBRA DE OBJEÇÕES ==================== -->
+      <section id="view-objections" class="view-section hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-500">Para cadastrar várias de uma vez, importe um Excel: título na coluna A e resposta na coluna B.</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="showToast('Importação Excel disponível no modo completo.')" class="px-3.5 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-bold cursor-pointer">Importar Excel</button>
+            <button type="button" onclick="showToast('Todas as objeções padrão já estão carregadas para teste.')" class="px-3.5 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">+ Nova Objeção</button>
+          </div>
+        </div>
+        <div id="objections-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== 7. SERVIÇOS E PREÇOS ==================== -->
+      <section id="view-pricing" class="view-section hidden space-y-4">
+        <div class="flex gap-2">
+          <button type="button" data-pcat="cel" class="pcat-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#7C3AED] text-white shadow-xs cursor-pointer">📱 Celulares</button>
+          <button type="button" data-pcat="net" class="pcat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">☁ Internet</button>
+          <button type="button" data-pcat="tv" class="pcat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600 cursor-pointer">📺 TV Box</button>
+        </div>
+        <div class="bg-purple-50/40 rounded-2xl border border-purple-100 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="pricing-heading" class="font-bold text-purple-900 text-base">Planos Móveis (Controle e Pós)</h2>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-white border border-purple-200 text-xs font-bold text-purple-900">Valor Dependente Extra (R$): 49,90</span>
+              <button type="button" onclick="showToast('Tabela de preços ilustrativa editável localmente.')" class="px-3.5 py-2 rounded-xl bg-[#7C3AED] text-white text-xs font-bold cursor-pointer">+ Novo Plano</button>
+            </div>
+          </div>
+          <div id="pricing-cards" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. DISPARADOR DE OFERTAS ==================== -->
+      <section id="view-disparador" class="view-section hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-bold text-sm text-slate-900">Disparador Eva ⇄ CRM Órion</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">100% Vinculado ao Status do CRM</span>
+          </div>
+          <p class="text-xs text-slate-500">Passo 1 enviado → Aguardando Retorno | Cliente respondeu → Em Negociação | Pediu SAIR → Sem Interesse</p>
+          <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">Modo Teste: Trava 15d Simulada</span>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">Enviados hoje: 12 / 45</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Links Passo 2: 4</span>
+            <span class="px-2.5 py-1 rounded-lg bg-red-50 text-[#DA291C] border border-red-200">Blacklist (SAIR): 1</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+          <div class="flex items-center gap-2 text-xs font-bold text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Sessão Simulada do Chip de Disparo Conectada</div>
+          <button type="button" onclick="showToast('Chip demonstrativo já conectado no modo simulação!')" class="px-4 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">Gerar QR Code do Chip de Disparo</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+          <div class="font-bold text-sm text-slate-900">1. Importar do CRM Órion ou Adicionar Número Teste</div>
+          <div class="flex flex-wrap gap-2">
+            <select class="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold flex-1 min-w-[220px]">
+              <option>Todos Ativos do CRM (exceto Venda Fechada / Sem Interesse)</option>
+              <option>Apenas Lead Novo</option>
+              <option>Aguardando Retorno</option>
+            </select>
+            <button type="button" onclick="showToast('6 contatos ilustrativos carregados na fila de disparo!')" class="px-4 h-10 rounded-xl bg-[#0F172A] text-white text-xs font-bold cursor-pointer">Importar do CRM Órion</button>
+          </div>
+          <div class="font-bold text-sm text-slate-900 pt-2">2. Configurar Oferta e Blindagem Anti-Ban</div>
+          <div class="grid sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 rounded-xl border-2 border-[#DA291C] bg-red-50/40"><div class="font-bold text-slate-900">🏠 Somente Internet Residencial</div><div class="text-slate-500 mt-1">3 contatos elegíveis</div></div>
+            <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300"><div class="font-bold text-slate-900">📱 Somente Aparelho c/ Desconto</div><div class="text-slate-500 mt-1">2 contatos elegíveis</div></div>
+            <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300"><div class="font-bold text-slate-900">📢 Oferta para Todos</div><div class="text-slate-500 mt-1">6 contatos elegíveis</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 9. GARIMPO & ANTI-CHURN ==================== -->
+      <section id="view-garimpo" class="view-section hidden space-y-4">
+        <div class="bg-[#0F172A] text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-md">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="font-bold text-sm sm:text-base">Garimpo de Base &amp; Recuperação de Orçamentos (Eva + Órion)</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold">Modo Simulação (Dry-Run)</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">Monitora orçamentos parados (&gt;48h) e clientes ativos nas janelas de 6, 12 e 24 meses com fila anti-ban.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="showToast('Modo Simulação ativo — nenhum disparo real enviado.')" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black cursor-pointer">Simulação Ativa</button>
+            <button type="button" onclick="showToast('Varredura simulada executada com sucesso!')" class="px-3.5 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">Simular Fila Agora (3)</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+          <div class="text-[11px] font-bold uppercase text-slate-500 mb-3">PARÂMETROS DE REGRAS &amp; SEGURANÇA ANTI-BAN</div>
+          <div class="grid grid-cols-2 md:grid-cols-6 gap-3 items-end text-xs">
+            <div><label class="text-[10px] text-slate-500 font-semibold">Orçamento Parado (h)</label><input type="number" value="48" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] text-slate-500 font-semibold">Cooldown Envios (h)</label><input type="number" value="48" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] text-slate-500 font-semibold">Tolerância Janela (d)</label><input type="number" value="5" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] text-slate-500 font-semibold">Limite Diário</label><input type="number" value="30" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] text-slate-500 font-semibold">Delay Mín / Máx (s)</label><input type="text" value="15 / 45" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
+            <button type="button" onclick="showToast('Parâmetros salvos no modo simulação!')" class="h-9 rounded-lg bg-[#0F172A] text-white font-bold cursor-pointer">Salvar &amp; Recalcular</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+            <div class="font-bold text-sm text-slate-900">Candidatos Identificados na Base (3)</div>
+            <div id="garimpo-candidates" class="space-y-2.5"></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+            <div class="font-bold text-sm text-slate-900">Rastreabilidade de Disparos (2)</div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div class="font-bold text-slate-800">Carlos Henrique (Demo) · Orçamento &gt; 48h</div>
+              <div class="text-slate-500 mt-0.5">Simulação registrada · Retorno agendado com Eva V2</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div class="font-bold text-slate-800">Renata Azevedo (Demo) · Base 12 Meses (Anti-Churn)</div>
+              <div class="text-slate-500 mt-0.5">Oferta de upgrade Wi-Fi 6 + desconto preparada</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 10. AGENTE EVA (WHATSAPP) ==================== -->
+      <section id="view-eva" class="view-section hidden space-y-4">
+        <div class="bg-[#0F172A] text-white p-4 sm:p-5 rounded-2xl shadow-md border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-[#DA291C] flex items-center justify-center font-black text-xl">🤖</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-black">Eva V2 — SDR Claro (WhatsApp em Nuvem)</h2>
+                <span class="bg-red-500/20 text-red-300 border border-red-500/30 text-[10px] font-bold px-2.5 py-0.5 rounded-full">Baileys + Gemini + Render (Firestore)</span>
+              </div>
+              <p id="eva-status-line" class="text-xs font-bold text-emerald-400 mt-1">✓ Eva Conectada e Atendendo! · Número Demo: (61) 99999-0000</p>
+            </div>
+          </div>
+          <button id="btn-eva-pause" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black cursor-pointer">⏸ Pausar Eva</button>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="eva-q px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#DA291C] text-xs font-semibold text-slate-700 cursor-pointer" data-msg="Quero saber o valor do Combo 1 Giga + Claro TV+ Box">Combo 1 Giga + TV+ Box</button>
+          <button type="button" class="eva-q px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#DA291C] text-xs font-semibold text-slate-700 cursor-pointer" data-msg="Quero fazer portabilidade com desconto em celular novo">Portabilidade + Celular</button>
+          <button type="button" class="eva-q px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-[#DA291C] text-xs font-semibold text-slate-700 cursor-pointer" data-msg="Achei caro e ainda tenho multa de fidelidade">Objeção: Multa / Preço</button>
+          <button type="button" class="eva-q px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-xs font-semibold text-emerald-700 cursor-pointer" data-msg="Fechado! Pode aprovar o combo e agendar a instalação">Fechar &amp; Salvar no CRM</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex flex-col h-[460px]">
+          <div class="px-4 py-3 bg-[#075E54] text-white flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-[#DA291C] flex items-center justify-center font-black text-xs">EV</div>
+              <div><div class="text-sm font-bold">Eva V2 · Atendimento WhatsApp</div><div class="text-[11px] text-emerald-200">online · qualificando em tempo real</div></div>
+            </div>
+            <button id="btn-eva-to-crm" type="button" class="px-3 py-1.5 rounded-lg bg-[#25D366] text-slate-950 text-xs font-extrabold cursor-pointer">+ Salvar Lead no CRM</button>
+          </div>
+          <div id="eva-chat" class="flex-1 overflow-y-auto p-4 space-y-2.5 wa-bg"></div>
+          <form id="eva-form" class="p-3 bg-[#F0F2F5] border-t border-slate-200 flex gap-2">
+            <input id="eva-inp" type="text" placeholder="Digite como um cliente no WhatsApp..." class="flex-1 h-10 px-3.5 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:border-[#DA291C]" />
+            <button type="submit" class="h-10 px-4 rounded-xl bg-[#25D366] text-slate-950 font-extrabold text-xs cursor-pointer">Enviar</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== 11. HISTÓRICO ==================== -->
+      <section id="view-history" class="view-section hidden space-y-3">
+        <div class="flex justify-end"><span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">🕒 Retenção 7 Dias</span></div>
+        <div id="history-list" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4"></div>
+      </section>
+
+      <!-- ==================== 12. RELATÓRIOS E MÉTRICAS ==================== -->
+      <section id="view-reports" class="view-section hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-wrap items-end gap-4">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">MÊS BASE</label>
+            <input type="month" value="2026-12" class="h-10 px-3 rounded-xl border border-slate-200 text-sm font-semibold" />
+          </div>
+          <span class="text-slate-400 pb-2">→</span>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">COMPARAR COM</label>
+            <input type="month" value="2026-11" class="h-10 px-3 rounded-xl border border-slate-200 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4 max-w-2xl">
+          <div class="font-bold text-sm text-slate-900">🕒 Conversão: Mês Base (2026-12)</div>
+          <div class="grid sm:grid-cols-2 gap-6 items-center">
+            <div class="space-y-4">
+              <div><div class="text-[10px] font-bold uppercase text-slate-400">TOTAL LEADS MÊS</div><div id="rep-total" class="text-2xl font-black text-slate-900">8</div></div>
+              <div><div class="text-[10px] font-bold uppercase text-emerald-600">VENDAS FECHADAS</div><div id="rep-closed" class="text-2xl font-black text-emerald-600">3</div></div>
+              <div><div class="text-[10px] font-bold uppercase text-blue-600">PROPOSTAS ENVIADAS</div><div id="rep-props" class="text-2xl font-black text-blue-600">4</div></div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center gap-3">
+              <div class="w-28 h-28 rounded-full" style="background: conic-gradient(#10B981 0% 38%, #F43F5E 38% 100%);"></div>
+              <div class="w-full text-xs space-y-1">
+                <div class="flex justify-between"><span class="text-emerald-700 font-semibold">● Vendas Fechadas</span><span class="font-bold">38%</span></div>
+                <div class="flex justify-between"><span class="text-rose-600 font-semibold">● Em Funil / Outros</span><span class="font-bold">62%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+          <div class="font-bold text-sm text-slate-900">Distribuição de Interesses (Mês Base)</div>
+          <div class="grid sm:grid-cols-3 gap-6 text-center text-xs">
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-24 h-24 rounded-full" style="background: conic-gradient(#8B5CF6 0% 50%, #E2E8F0 50% 100%);"></div>
+              <div class="font-bold text-purple-700">● Combo Multi — 50%</div>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-24 h-24 rounded-full" style="background: conic-gradient(#2563EB 0% 30%, #E2E8F0 30% 100%);"></div>
+              <div class="font-bold text-blue-700">● Apenas Móvel — 30%</div>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-24 h-24 rounded-full" style="background: conic-gradient(#10B981 0% 20%, #E2E8F0 20% 100%);"></div>
+              <div class="font-bold text-emerald-700">● Apenas Internet — 20%</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 13. BACKUP LOCAL ==================== -->
+      <section id="view-backup" class="view-section hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs max-w-xl space-y-5">
+          <div>
+            <h2 class="font-bold text-base text-slate-900">Segurança de Dados (JSON)</h2>
+            <p class="text-xs text-slate-500 mt-1">Baixe uma cópia de segurança dos dados demonstrativos ou restaure um arquivo JSON.</p>
+          </div>
+          <button id="btn-download-backup" type="button" class="w-full py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold cursor-pointer">
+            ⬇ Baixar Arquivo de Backup (.json)
+          </button>
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="font-bold text-sm text-slate-900">Restaurar Backup</div>
+            <button type="button" onclick="document.getElementById('btn-reset-demo').click()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+              Restaurar Base Ilustrativa Padrão
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <!-- Modal Novo Lead -->
-  <div id="modal-client" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-    <div class="card-surface bg-white rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+  <!-- Floating Bottom-Right Eva V2 Pill (Exact Match) -->
+  <button type="button" onclick="setView('eva')" class="fixed bottom-4 right-4 z-40 px-4 py-2.5 rounded-full bg-[#DA291C] hover:bg-[#B71C1C] text-white shadow-xl shadow-red-900/30 flex items-center gap-2 text-xs font-extrabold cursor-pointer transition-transform hover:scale-105">
+    <span>🤖 Eva V2</span>
+    <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">2 aguardando</span>
+  </button>
+
+  <!-- Modal Novo Cliente -->
+  <div id="modal-client" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-md space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h2 class="text-lg font-black text-gray-900 text-main">Novo Lead Ilustrativo</h2>
-        <button id="btn-close-client" type="button" class="text-gray-400 hover:text-gray-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <h2 class="font-bold text-lg text-slate-900">Novo Cliente (Ilustrativo)</h2>
+        <button id="btn-close-client" type="button" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="form-client" class="space-y-3">
-        <input id="nc-name" type="text" required placeholder="Nome completo (fictício)" class="input-surface w-full h-10 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm" />
-        <input id="nc-phone" type="text" required placeholder="WhatsApp / Telefone *" class="input-surface w-full h-10 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm" />
-        <input id="nc-plan" type="text" required placeholder="Interesse (ex: 1 Giga + Claro TV+ Box)" class="input-surface w-full h-10 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm" />
-        <input id="nc-val" type="number" step="0.01" min="1" required placeholder="Valor mensal estimado (R$)" class="input-surface w-full h-10 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#DA291C] hover:bg-[#B71C1C] text-white font-bold text-sm cursor-pointer">Salvar na Carteira</button>
+        <input id="nc-name" type="text" required placeholder="Nome completo (fictício)" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+        <input id="nc-phone" type="text" required placeholder="Telefone (ex: (61) 99999-0000)" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+        <select id="nc-status" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+          <option>Lead Novo</option><option>Lead Qualificado</option><option>Negociação</option><option>Aguardando Retorno</option><option>Venda Fechada</option>
+        </select>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#DA291C] text-white font-bold text-sm cursor-pointer">Salvar Cliente</button>
       </form>
     </div>
   </div>
 
   <script>
-    const KEY = 'claro_orion_eva_v3_demo';
-    const VIEW_TITLES = {
+    const KEY = 'orion_real_ui_demo_v1';
+    const TITLES = {
       clients: 'Gestão de Leads e CRM',
-      eva: 'Central Agente Eva (WhatsApp)',
-      garimpo: 'Garimpo de Base & Recuperação de Orçamentos',
       messages: 'Gerador de Propostas',
       installations: 'Instalações & Comissão (24h Úteis)',
+      checklist: 'Checklist de Responsabilidades',
+      templates: 'Padrões de Texto',
       objections: 'Quebra de Objeções',
-      reports: 'Relatórios e Métricas'
+      pricing: 'Serviços e Preços',
+      disparador: 'Disparador de Ofertas (WhatsApp)',
+      garimpo: 'Garimpo de Base & Recuperação de Orçamentos',
+      eva: 'Central Agente Eva (WhatsApp)',
+      history: 'Histórico de Atividades',
+      reports: 'Relatórios e Métricas',
+      backup: 'Backup Local'
     };
 
-    const OBJECTIONS = [
-      { id: 1, cat: 'Fidelidade / Multa', kw: 'multa fidelidade cancelar', text: 'A multa da operadora atual é um custo pontual de um serviço que já não te atende bem. Com o desconto de portabilidade e o bônus do combo Claro, essa diferença se paga rapidamente.' },
-      { id: 2, cat: 'Preço / Orçamento', kw: 'caro preco valor dinheiro', text: 'Dividindo o pacote completo por 30 dias, o investimento fica em poucos reais por dia — já incluindo 1 Giga com Wi-Fi 6, 5G e apps ilimitados.' },
-      { id: 3, cat: 'Vou Pensar', kw: 'pensar consultar esposa marido depois', text: 'Claro! Como a condição especial de garimpo e o desconto de aparelho ficam válidos hoje, posso deixar pré-aprovado sem compromisso enquanto você confirma?' },
-      { id: 4, cat: 'Sinal / Estabilidade', kw: 'sinal cobertura internet trava fibra', text: 'Nossa rede 5G líder + Fibra com Wi-Fi 6 garante estabilidade para reuniões e streaming, com instalação acompanhada em até 24h úteis.' }
+    const STATUS_LIST = ['Todos os Status', 'Lead Novo', 'Lead Qualificado', 'Negociação', 'Aguardando Retorno', 'Venda Fechada', 'Cliente Ativo', 'off'];
+    const TEMPLATES = [
+      { title: 'Agressiva (Foco em Fechamento Imediato)', body: 'Fala [Nome]! Cortei tudo que dava no sistema e liberei [Benefícios] por [Valor] mensais. Isso dá apenas [Custo diário] por dia. O que acha da proposta?' },
+      { title: 'Upgrade de Qualidade (Foco em Benefício)', body: 'Fala *[Nome]*, beleza?\n\nEsqueça a internet caindo. Selecionei para você: *[Benefícios]*.\nO seu investimento será de *[Valor]* por mês (apenas *[Custo diário]* por dia).\n\nVamos ativar seu pacote hoje mesmo?' },
+      { title: 'Abordagem Direta (Resumo)', body: '*[Nome]*, proposta pronta:\n- *[Benefícios]*\n- Valor: *[Valor]*\n\nVamos agendar a instalação?' },
+      { title: 'Direta (Resumo + oferta de celular)', body: 'Oi [Nome]. Resumo da sua oferta: [Benefícios] inclusos por [Valor]/mês (custa só [Custo diário] ao dia). Fechando agora, ainda libero até 60% de desconto para você pegar seu celular novo. Podemos simular?' },
+      { title: 'Econômica (Ancoragem de Custo Diário)', body: '[Nome], ter a melhor rede está custando menos que um café. São [Benefícios] por [Valor] mensais, exatamente [Custo diário] por dia. Compensa demais, né?' }
     ];
+    const OBJECTIONS = [
+      { cat: 'FIDELIDADE/MULTA', text: 'A multa da sua operadora atual é um custo irrecuperável de um serviço que já não te atende. A economia mensal e os benefícios superiores que te ofereço aqui vão pagar essa multa em pouquíssimo tempo.' },
+      { cat: 'FINANCEIRA', text: 'Entendo perfeitamente que o valor seja importante para você. Mas me diga: hoje você prefere pagar menos por um serviço que te deixa na mão, ou investir um pouquinho a mais para ter uma conexão que não trava? Dividindo essa diferença, dá menos de R$ 1 por dia.' },
+      { cat: 'CONCORRÊNCIA', text: 'A sua operadora atual tem os pacotes dela, mas a Claro garante a estabilidade que você precisa no seu dia a dia. Vamos resolver isso de forma definitiva?' },
+      { cat: 'PROCRASTINAÇÃO', text: 'Quem pensa muito acaba perdendo a oportunidade. Essa janela de desconto e bônus no nosso sistema é para fechamento imediato. Posso dar andamento no seu cadastro para garantir isso?' },
+      { cat: 'DEPENDENTES', text: 'Com esse plano, você resolve não só a sua linha, mas a de toda a sua família. É muito mais vantajoso unificar tudo numa conta só.' }
+    ];
+    const PLANS = {
+      cel: [
+        { name: 'Controle 50GB', type: 'Controle', gigas: '50', avulso: '59,90', combo: '49,90', ben: '50GB de internet com WhatsApp ilimitado' },
+        { name: 'Controle 55GB', type: 'Controle', gigas: '55', avulso: '69,90', combo: '59,90', ben: '55GB de internet com WhatsApp ilimitado' },
+        { name: 'Pós 50GB + Passaporte Américas', type: 'Pós-pago', gigas: '50', avulso: '129,90', combo: '119,90', ben: '50GB + Passaporte Américas + Apps ilimitados' }
+      ],
+      net: [
+        { name: 'Claro Fibra 500 Mega', type: 'Fibra Ótica', gigas: '500M', avulso: '109,90', combo: '99,90', ben: 'Wi-Fi 6 incluso + instalação em 24h úteis' },
+        { name: 'Claro Fibra 1 Giga Ultra', type: 'Fibra Ótica', gigas: '1000M', avulso: '159,90', combo: '149,90', ben: '1 Giga de velocidade + Wi-Fi 6 + estabilidade máxima' }
+      ],
+      tv: [
+        { name: 'Claro TV+ Box', type: 'TV / Streaming', gigas: '120+ canais', avulso: '79,90', combo: '69,90', ben: 'Mais de 120 canais + Globoplay incluso' },
+        { name: 'Claro TV+ Box + Max', type: 'TV / Streaming', gigas: '120+ canais', avulso: '109,80', combo: '99,80', ben: 'TV+ Box + assinatura Max (HBO) inclusa' }
+      ]
+    };
 
-    function freshState() {
+    function initialState() {
       return {
-        viewMode: 'list',
+        statusFilter: 'Todos os Status',
+        goldOnly: false,
         evaPaused: false,
-        evaScore: 84,
-        evaIntent: 'Combo Fibra 1 Giga + Claro TV+ Box',
-        evaOffer: '1 Giga + TV+ Box + Max · R$ 249,90/mês',
-        messages: [
-          { role: 'client', text: 'Olá! Quero saber como funciona o Combo 1 Giga com Claro TV+ Box.', time: '09:12' },
-          { role: 'eva', text: 'Olá! Eu sou a Eva, consultora digital do Claro Órion 😊 No Combo 1 Giga Wi-Fi 6 + Claro TV+ Box + Max (HBO), você tem estabilidade máxima e entretenimento completo com instalação em até 24h úteis. Você já possui linha móvel Claro ou deseja incluir portabilidade?', time: '09:12' }
-        ],
+        pricingCat: 'cel',
         clients: [
-          { id: 1, name: 'Carlos Henrique (Demo)', phone: '(61) 99102-4411', plan: '1 Giga + Claro TV+ Box', stage: 'Proposta Enviada', value: 249.9, tag: 'Carência Encerrada' },
-          { id: 2, name: 'Patrícia Vasconcelos (Demo)', phone: '(61) 98214-7780', plan: 'Pós 100GB + Smartphone 5G', stage: 'Venda Fechada', value: 389.9, tag: 'Troca 45% OFF' },
-          { id: 3, name: 'Eduardo Lima (Demo)', phone: '(61) 99550-1209', plan: '500 Mega + Pós 50GB', stage: 'Em Atendimento (Eva)', value: 219.8, tag: 'Qualificado Eva' },
-          { id: 4, name: 'Renata Azevedo (Demo)', phone: '(61) 98443-9021', plan: 'Combo 1 Giga + Max + Premiere', stage: 'Agendado na Loja', value: 309.7, tag: 'Orçamento Recuperado' },
-          { id: 5, name: 'Thiago Santana (Demo)', phone: '(61) 99812-3345', plan: 'Pós 100GB Empresarial', stage: 'Novo Lead', value: 499.9, tag: 'Garimpo VIP' },
-          { id: 6, name: 'Beatriz Alencar (Demo)', phone: '(61) 98761-5520', plan: 'Controle 25GB + 500 Mega', stage: 'Venda Fechada', value: 169.8, tag: 'Portabilidade' }
+          { id: 1, name: 'Rodrigo Silva (Demo)', phone: '(61) 99116-0001', ret: 'Hoje', status: 'Venda Fechada', gold: true, hotToday: true, tag: 'PÓS-VENDA / INDICAÇÃO' },
+          { id: 2, name: 'Carlos Henrique (Demo)', phone: '(61) 99172-0002', ret: '04/12/2026', status: 'Venda Fechada', gold: true },
+          { id: 3, name: 'Patrícia Vasconcelos (Demo)', phone: '(61) 99357-0003', ret: '05/12/2026', status: 'Lead Qualificado', gold: true },
+          { id: 4, name: 'Eduardo Lima (Demo)', phone: '(61) 98575-0004', ret: '06/12/2026', status: 'Negociação', gold: false },
+          { id: 5, name: 'Renata Azevedo (Demo)', phone: '(61) 99234-0005', ret: '07/12/2026', status: 'Aguardando Retorno', gold: true },
+          { id: 6, name: 'Thiago Santana (Demo)', phone: '(61) 99598-0006', ret: '08/12/2026', status: 'Lead Novo', gold: false }
         ],
         installations: [
-          { id: 1, client: 'Patrícia Vasconcelos (Demo)', pkg: 'Pós 100GB + 1 Giga', slot: 'Amanhã · 09h às 12h', comm: 185.0, status: 'Agendado' },
-          { id: 2, client: 'Beatriz Alencar (Demo)', pkg: 'Controle 25GB + 500 Mega', slot: 'Hoje · 14h às 18h', comm: 110.0, status: 'Em Rota Técnica' },
-          { id: 3, client: 'Renata Azevedo (Demo)', pkg: '1 Giga + Claro TV+ Box', slot: 'Concluída', comm: 220.0, status: 'Instalado' }
+          { id: 1, col: 1, name: 'Eduardo Lima (Demo)', phone: '(61) 98575-0004', pkg: 'Plano Móvel 50GB + 500 Mega · R$ 119,80/mês', when: 'Hoje · Manhã', overdue: true },
+          { id: 2, col: 2, name: 'Patrícia Vasconcelos (Demo)', phone: '(61) 99357-0003', pkg: 'Internet Residencial 500 Mega + 80GB · R$ 129,90/mês', when: 'Instalado ontem · 13:35' },
+          { id: 3, col: 3, name: 'Rodrigo Silva (Demo)', phone: '(61) 99116-0001', pkg: 'Troca de Aparelho + Combo Multi · R$ 149,80/mês', when: 'Confirmado em 30/11 às 10:01' },
+          { id: 4, col: 3, name: 'Carlos Henrique (Demo)', phone: '(61) 99172-0002', pkg: 'Combo Multi 1 Giga + TV Box · R$ 289,80/mês', when: 'Confirmado em 29/11 às 15:20' }
+        ],
+        checklist: [
+          { id: 1, text: 'Checar ⚡ Fila de Ataque de Hoje no CRM', cat: 'ROTINA DIÁRIA', prio: 'ALTA', done: true },
+          { id: 2, text: 'Acompanhar instalações agendadas para o dia', cat: 'INSTALAÇÕES', prio: 'ALTA', done: true },
+          { id: 3, text: 'Conferir comissões que completaram 24h úteis', cat: 'COMISSÃO', prio: 'ALTA', done: true },
+          { id: 4, text: 'Dar baixa nos retornos da Agenda do Dinheiro', cat: 'PÓS-VENDA', prio: 'NORMAL', done: false }
+        ],
+        evaMsgs: [
+          { role: 'client', text: 'Olá! Vi uma oferta de 1 Giga + Claro TV+ Box e quero saber o valor.', time: '09:10' },
+          { role: 'eva', text: 'Olá! Eu sou a Eva, consultora digital do Claro Órion 😊 No Combo 1 Giga Wi-Fi 6 + Claro TV+ Box + Max, você garante estabilidade máxima com instalação em até 24h úteis. Você também quer incluir plano móvel com portabilidade?', time: '09:10' }
+        ],
+        history: [
+          { title: 'Instalação confirmada (Comissão em 24h úteis): Patrícia Vasconcelos (Demo)', time: '01/12/2026 às 09:15' },
+          { title: 'Eva V2 qualificou lead na base: Eduardo Lima (Demo)', time: '01/12/2026 às 08:42' },
+          { title: 'Comissão confirmada e contrato arquivado: Rodrigo Silva (Demo)', time: '30/11/2026 às 17:40' },
+          { title: 'Backup automático das 17:40 realizado', time: '30/11/2026 às 17:40' }
         ]
       };
     }
 
-    let state = (() => { try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : freshState(); } catch { return freshState(); } })();
+    let state = (() => { try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : initialState(); } catch { return initialState(); } })();
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
     const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    const STAGES = ['Novo Lead', 'Em Atendimento (Eva)', 'Proposta Enviada', 'Agendado na Loja', 'Venda Fechada'];
 
-    function setView(view) {
+    window.showToast = (msg) => {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add('hidden'), 2600);
+    };
+
+    window.setView = (view) => {
       document.querySelectorAll('.view-section').forEach((s) => s.classList.toggle('hidden', s.id !== `view-${view}`));
-      document.getElementById('topbar-title').textContent = VIEW_TITLES[view] || 'Claro Órion';
+      document.getElementById('topbar-title').textContent = TITLES[view] || 'Órion';
       document.querySelectorAll('.nav-btn').forEach((b) => {
         const active = b.dataset.view === view;
-        b.className = `nav-btn w-full flex items-center ${b.querySelector('span[id]') ? 'justify-between' : 'gap-3'} px-4 py-3 rounded-xl transition font-bold text-sm cursor-pointer ${
-          active ? 'bg-[#DA291C] text-white shadow-lg shadow-red-900/20' : 'text-gray-400 hover:bg-gray-800 hover:text-white'
+        const isInst = b.dataset.view === 'installations';
+        b.className = `nav-btn w-full flex items-center ${isInst ? 'justify-between gap-2' : 'gap-3'} px-3.5 py-2.5 rounded-xl transition cursor-pointer ${
+          active ? 'bg-[#DA291C] text-white font-semibold shadow-md shadow-red-950/30' : 'text-slate-400 font-medium hover:bg-slate-800/80 hover:text-white'
         }`;
       });
       document.getElementById('mobile-drawer').classList.add('hidden');
+    };
+
+    function statusClass(st) {
+      if (st === 'Venda Fechada' || st === 'Cliente Ativo') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      if (st === 'Lead Novo') return 'bg-cyan-100 text-cyan-800 border-cyan-200';
+      if (st === 'Lead Qualificado') return 'bg-blue-100 text-blue-800 border-blue-200';
+      if (st === 'Negociação') return 'bg-amber-100 text-amber-800 border-amber-200';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
     }
 
     function renderClients() {
-      const q = document.getElementById('client-search').value.trim().toLowerCase();
-      const sf = document.getElementById('client-stage-filter').value;
-      const list = state.clients.filter((c) => (!q || `${c.name} ${c.phone} ${c.plan} ${c.tag}`.toLowerCase().includes(q)) && (sf === 'all' || c.stage === sf));
+      const q = document.getElementById('crm-search').value.trim().toLowerCase();
+      document.getElementById('status-pills').innerHTML = STATUS_LIST.map((st) => `
+        <button type="button" onclick="setStatusFilter('${st}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+          state.statusFilter === st ? 'bg-[#0F172A] text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+        }">${st}</button>
+      `).join('');
 
-      document.getElementById('kpi-total').textContent = state.clients.length;
-      document.getElementById('nav-badge-clients').textContent = state.clients.length;
-      document.getElementById('kpi-props').textContent = state.clients.filter((c) => c.stage === 'Proposta Enviada').length;
-      document.getElementById('kpi-closed').textContent = state.clients.filter((c) => c.stage === 'Venda Fechada').length;
-      document.getElementById('kpi-rev').textContent = brl(state.clients.reduce((s, c) => s + Number(c.value || 0), 0));
+      const hot = state.clients.filter((c) => c.hotToday);
+      document.getElementById('agenda-dinheiro-count').textContent = hot.length;
+      document.getElementById('agenda-dinheiro-list').innerHTML = hot.map((c) => `
+        <div class="rounded-xl bg-white/10 border border-white/20 p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-1.5 text-sm font-bold"><span>⭐ ${c.name}</span><span class="px-2 py-0.5 rounded bg-black/25 text-[9px] uppercase">${c.tag || 'RETORNO'}</span></div>
+            <div class="text-xs text-red-100 mt-0.5">${c.phone}</div>
+            <div class="text-[10px] text-red-200 mt-1">Clique no ícone para abordar via WhatsApp</div>
+          </div>
+          <button type="button" onclick="setView('eva')" class="w-9 h-9 rounded-xl bg-[#25D366] text-white flex items-center justify-center shrink-0 cursor-pointer shadow">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
 
-      document.getElementById('clients-tbody').innerHTML = list.map((c) => `
-        <tr class="hover:bg-gray-50/80">
-          <td class="py-3 px-4"><div class="font-bold text-gray-900 text-main">${c.name}</div><div class="text-[11px] text-gray-500 font-mono">${c.phone}</div></td>
-          <td class="py-3 px-4"><div class="font-semibold text-gray-800 text-main">${c.plan}</div><span class="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-[#DA291C]">${c.tag}</span></td>
-          <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${c.stage === 'Venda Fechada' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-700'}">${c.stage}</span></td>
-          <td class="py-3 px-4 font-mono font-bold text-emerald-700 tabular-nums">${brl(c.value)}</td>
-          <td class="py-3 px-4 text-right space-x-1.5">
-            ${c.stage !== 'Venda Fechada' ? `<button type="button" onclick="advanceClient(${c.id})" class="px-2.5 py-1 rounded-lg bg-[#DA291C] text-white text-[11px] font-bold cursor-pointer">Avançar →</button>` : '<span class="text-xs font-bold text-emerald-600">✓ Fechado</span>'}
+      const rows = state.clients.filter((c) => {
+        const mQ = !q || `${c.name} ${c.phone}`.toLowerCase().includes(q);
+        const mS = state.statusFilter === 'Todos os Status' || c.status === state.statusFilter;
+        const mG = !state.goldOnly || c.gold;
+        return mQ && mS && mG;
+      });
+
+      document.getElementById('crm-tbody').innerHTML = rows.map((c) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-3.5 px-3 font-bold text-slate-900">
+            <button type="button" onclick="toggleGold(${c.id})" class="mr-1.5 cursor-pointer">${c.gold ? '⭐' : '☆'}</button>${c.name}
+          </td>
+          <td class="py-3.5 px-3 text-slate-600 tabular-nums">${c.phone}</td>
+          <td class="py-3.5 px-3 text-slate-600 text-xs">${c.ret}</td>
+          <td class="py-3.5 px-3">
+            <select onchange="changeStatus(${c.id}, this.value)" class="px-3 py-1 rounded-full text-xs font-bold border ${statusClass(c.status)} cursor-pointer">
+              ${STATUS_LIST.slice(1).map((s) => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-3.5 px-3 text-right">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="setView('messages')" class="p-1.5 rounded-lg bg-purple-50 text-purple-600 hover:bg-purple-100 cursor-pointer" title="Gerar Proposta"><i data-lucide="message-square" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="setView('eva')" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 cursor-pointer" title="Eva WhatsApp"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="deleteClient(${c.id})" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer" title="Remover"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
           </td>
         </tr>
       `).join('');
 
-      document.getElementById('clients-kanban-wrap').innerHTML = STAGES.slice(0, 4).map((st) => {
-        const items = list.filter((c) => c.stage === st || (st === 'Agendado na Loja' && c.stage === 'Venda Fechada'));
+      document.getElementById('crm-kanban-view').innerHTML = ['Lead Novo', 'Lead Qualificado', 'Negociação', 'Venda Fechada'].map((st) => {
+        const items = rows.filter((c) => c.status === st);
         return `
-          <div class="card-surface bg-white rounded-2xl p-3.5 border border-gray-200 space-y-2.5">
-            <div class="flex items-center justify-between pb-2 border-b border-gray-100">
-              <span class="text-xs font-extrabold text-gray-800 text-main">${st}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">${items.length}</span>
-            </div>
-            ${items.map((c) => `
-              <div class="p-3 rounded-xl bg-gray-50 border border-gray-200 space-y-1">
-                <div class="text-xs font-bold text-gray-900">${c.name}</div>
-                <div class="text-[11px] text-gray-600">${c.plan}</div>
-                <div class="flex items-center justify-between pt-1">
-                  <span class="font-mono text-xs font-bold text-emerald-700">${brl(c.value)}</span>
-                  ${c.stage !== 'Venda Fechada' ? `<button type="button" onclick="advanceClient(${c.id})" class="text-[10px] font-bold text-[#DA291C] hover:underline cursor-pointer">Mover →</button>` : '<span class="text-[10px] font-bold text-emerald-600">✓</span>'}
-                </div>
-              </div>
-            `).join('') || '<div class="text-xs text-gray-400 py-4 text-center">Sem leads</div>'}
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+            <div class="flex justify-between text-xs font-bold text-slate-700"><span>${st}</span><span>${items.length}</span></div>
+            ${items.map((c) => `<div class="bg-white p-3 rounded-xl border border-slate-200 text-xs space-y-1"><div class="font-bold text-slate-900">${c.gold ? '⭐ ' : ''}${c.name}</div><div class="text-slate-500">${c.phone}</div></div>`).join('') || '<div class="text-xs text-slate-400 py-3 text-center">Vazio</div>'}
           </div>
         `;
       }).join('');
+
+      // Sync Proposal Lead select
+      document.getElementById('prop-lead').innerHTML = state.clients.map((c) => `<option value="${c.name}">${c.name} — ${c.phone}</option>`).join('');
+      document.getElementById('rep-total').textContent = state.clients.length;
+      document.getElementById('rep-closed').textContent = state.clients.filter((c) => c.status === 'Venda Fechada').length;
+      lucide.createIcons();
     }
 
-    window.advanceClient = (id) => {
-      const c = state.clients.find((x) => x.id === id);
-      if (!c) return;
-      const i = STAGES.indexOf(c.stage);
-      if (i >= 0 && i < STAGES.length - 1) { c.stage = STAGES[i + 1]; save(); renderClients(); }
-    };
+    window.setStatusFilter = (s) => { state.statusFilter = s; renderClients(); };
+    window.toggleGold = (id) => { const c = state.clients.find((x) => x.id === id); if (c) { c.gold = !c.gold; save(); renderClients(); } };
+    window.changeStatus = (id, val) => { const c = state.clients.find((x) => x.id === id); if (c) { c.status = val; save(); renderClients(); showToast(`Status de ${c.name} atualizado para ${val}.`); } };
+    window.deleteClient = (id) => { state.clients = state.clients.filter((x) => x.id !== id); save(); renderClients(); showToast('Cliente ilustrativo removido.'); };
+
+    function renderProposal() {
+      const lead = (document.getElementById('prop-lead').value || 'Cliente').split(' (')[0];
+      const [nN, nV] = document.getElementById('prop-net').value.split('|');
+      const [tN, tV] = document.getElementById('prop-tv').value.split('|');
+      const [mN, mV] = document.getElementById('prop-mob').value.split('|');
+      const pts = Number(document.getElementById('prop-pts').value || 0);
+      const deps = Number(document.getElementById('prop-deps').value || 0);
+      const total = Number(nV) + Number(tV) + Number(mV) + pts * 29.9 + deps * 49.9;
+      const daily = total / 30;
+      const parts = [Number(nV) > 0 ? nN : null, Number(tV) > 0 ? tN : null, Number(mV) > 0 ? mN : null].filter(Boolean);
+      const ben = parts.join(' + ') || 'Pacote Personalizado';
+      document.getElementById('prop-total').textContent = brl(total);
+      const tplIdx = Number(document.getElementById('prop-template').value || 0);
+      const tpl = TEMPLATES[tplIdx]?.body || TEMPLATES[0].body;
+      document.getElementById('prop-text').value = tpl
+        .replace(/\[Nome\]/g, lead)
+        .replace(/\[Benefícios\]/g, ben)
+        .replace(/\[Valor\]/g, brl(total))
+        .replace(/\[Custo diário\]/g, brl(daily));
+    }
+
+    function renderInstallations() {
+      const c1 = state.installations.filter((i) => i.col === 1);
+      const c2 = state.installations.filter((i) => i.col === 2);
+      const c3 = state.installations.filter((i) => i.col === 3);
+      document.getElementById('inst-c1').textContent = c1.length;
+      document.getElementById('inst-b1').textContent = c1.length;
+      document.getElementById('inst-c2').textContent = c2.length;
+      document.getElementById('inst-b2').textContent = c2.length;
+      document.getElementById('inst-c3').textContent = c3.length;
+      document.getElementById('inst-b3').textContent = c3.length;
+      document.getElementById('nav-inst-badge').textContent = c1.length + c2.length;
+
+      document.getElementById('inst-col-1').innerHTML = c1.map((i) => `
+        <div class="bg-white rounded-xl p-4 border-2 border-red-300 shadow-2xs space-y-2.5 text-xs">
+          <div class="flex justify-between items-start"><div class="font-bold text-slate-900">${i.name}<div class="text-[11px] font-normal text-slate-500">${i.phone}</div></div><span class="px-2 py-0.5 rounded bg-[#DA291C] text-white text-[9px] font-black">ATRASADO</span></div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 font-medium">${i.pkg}</div>
+          <div class="text-[11px] font-bold text-[#DA291C]">📅 ${i.when}</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="moveInst(${i.id},2)" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">✓ Confirmar Instalação</button>
+            <button type="button" onclick="removeInst(${i.id})" class="px-3 py-2 rounded-lg bg-red-50 text-[#DA291C] font-bold cursor-pointer">Quebra</button>
+          </div>
+        </div>
+      `).join('') || '<div class="text-xs text-slate-400 text-center py-6">Nenhuma instalação pendente</div>';
+
+      document.getElementById('inst-col-2').innerHTML = c2.map((i) => `
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-2xs space-y-2.5 text-xs">
+          <div class="flex justify-between items-start"><div class="font-bold text-slate-900">${i.name}<div class="text-[11px] font-normal text-slate-500">${i.phone}</div></div><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-[9px] font-black">EM 24H ÚTEIS</span></div>
+          <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 font-medium">${i.pkg}</div>
+          <div class="text-[11px] text-emerald-700 font-semibold">✓ ${i.when}</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="moveInst(${i.id},3)" class="flex-1 py-2 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white font-bold cursor-pointer">🔥 Comissão Subiu (Arquivar)</button>
+            <button type="button" onclick="removeInst(${i.id})" class="px-3 py-2 rounded-lg bg-red-50 text-[#DA291C] font-bold cursor-pointer">Quebra</button>
+          </div>
+        </div>
+      `).join('') || '<div class="text-xs text-slate-400 text-center py-6">Nenhuma aguardando comissão</div>';
+
+      document.getElementById('inst-col-3').innerHTML = c3.map((i) => `
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-2xs space-y-1.5 text-xs">
+          <div class="flex justify-between items-center"><span class="font-bold text-slate-900">${i.name}</span><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-black">COMISSIONADO</span></div>
+          <div class="text-[11px] text-slate-600">${i.pkg}</div>
+          <div class="text-[10px] text-emerald-600 font-semibold">✓ ${i.when}</div>
+        </div>
+      `).join('');
+    }
+    window.moveInst = (id, col) => { const i = state.installations.find((x) => x.id === id); if (i) { i.col = col; save(); renderInstallations(); showToast('Card movido na esteira de instalações!'); } };
+    window.removeInst = (id) => { state.installations = state.installations.filter((x) => x.id !== id); save(); renderInstallations(); };
+
+    function renderChecklist() {
+      const done = state.checklist.filter((c) => c.done).length;
+      const tot = state.checklist.length || 1;
+      const pct = Math.round((done / tot) * 100);
+      document.getElementById('chk-bar').style.width = `${pct}%`;
+      document.getElementById('chk-progress').textContent = `${done}/${state.checklist.length} concluídas (${pct}%)`;
+      document.getElementById('chk-list').innerHTML = state.checklist.map((c) => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <label class="flex items-start gap-3 cursor-pointer flex-1">
+            <input type="checkbox" ${c.done ? 'checked' : ''} onchange="toggleChk(${c.id})" class="mt-0.5 accent-[#2563EB] w-4 h-4" />
+            <div>
+              <div class="text-sm font-semibold ${c.done ? 'line-through text-slate-400' : 'text-slate-800'}">${c.text}</div>
+              <div class="flex gap-1.5 mt-1"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-bold">${c.cat}</span><span class="px-2 py-0.5 rounded ${c.prio === 'ALTA' ? 'bg-amber-100 text-amber-800' : 'bg-blue-50 text-blue-700'} text-[9px] font-bold">${c.prio}</span></div>
+            </div>
+          </label>
+          <button type="button" onclick="delChk(${c.id})" class="text-slate-400 hover:text-red-600 cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+    window.toggleChk = (id) => { const c = state.checklist.find((x) => x.id === id); if (c) { c.done = !c.done; save(); renderChecklist(); } };
+    window.delChk = (id) => { state.checklist = state.checklist.filter((x) => x.id !== id); save(); renderChecklist(); };
+
+    function renderTemplates() {
+      document.getElementById('tpl-count').textContent = TEMPLATES.length;
+      document.getElementById('prop-template').innerHTML = TEMPLATES.map((t, i) => `<option value="${i}">${t.title}</option>`).join('');
+      document.getElementById('templates-list').innerHTML = TEMPLATES.map((t) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-2">
+          <div class="font-bold text-sm text-slate-900 pb-2 border-b border-slate-100">${t.title}</div>
+          <p class="text-xs sm:text-sm text-slate-600 whitespace-pre-line leading-relaxed">${t.body}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderObjections() {
+      document.getElementById('objections-list').innerHTML = OBJECTIONS.map((o) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-2.5">
+          <span class="inline-block px-2.5 py-0.5 rounded bg-red-50 text-[#DA291C] text-[10px] font-black">${o.cat}</span>
+          <p class="text-sm text-slate-800 leading-relaxed pl-3.5 border-l-4 border-[#DA291C]">${o.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderPricing() {
+      const titles = { cel: 'Planos Móveis (Controle e Pós)', net: 'Planos Internet Fibra', tv: 'Planos TV Box & Streaming' };
+      document.getElementById('pricing-heading').textContent = titles[state.pricingCat];
+      document.getElementById('pricing-cards').innerHTML = PLANS[state.pricingCat].map((p) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="grid sm:grid-cols-5 gap-3 text-xs">
+            <div><label class="text-[10px] font-bold text-slate-400">NOME</label><input type="text" value="${p.name}" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200 font-semibold" /></div>
+            <div><label class="text-[10px] font-bold text-slate-400">TIPO</label><input type="text" value="${p.type}" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] font-bold text-slate-400">GIGAS</label><input type="text" value="${p.gigas}" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] font-bold text-slate-400">AVULSO (R$)</label><input type="text" value="${p.avulso}" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] font-bold text-slate-400">COMBO (R$)</label><input type="text" value="${p.combo}" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200 font-bold text-emerald-700" /></div>
+          </div>
+          <div><label class="text-[10px] font-bold text-purple-700">BENEFÍCIOS NA PROPOSTA (O QUE O CLIENTE LÊ)</label><input type="text" value="${p.ben}" class="w-full h-9 px-3 mt-1 rounded-lg bg-purple-50/60 border border-purple-200 text-xs text-slate-700" /></div>
+        </div>
+      `).join('');
+    }
+
+    function renderGarimpo() {
+      const cands = [
+        { name: 'Carlos Henrique (Demo)', win: 'Orçamento > 48h', note: 'Simulou Combo 1 Giga + TV+ Box' },
+        { name: 'Renata Azevedo (Demo)', win: 'Base 12 Meses (Anti-Churn)', note: 'Elegível a desconto retenção' },
+        { name: 'Rodrigo Silva (Demo)', win: 'Base 6 Meses (Upgrade)', note: 'Carência de smartphone encerrada' }
+      ];
+      document.getElementById('garimpo-candidates').innerHTML = cands.map((g) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <div><div class="font-bold text-slate-900">${g.name}</div><div class="text-slate-500">${g.win} · ${g.note}</div></div>
+          <button type="button" onclick="showToast('Simulação: Eva acionou ${g.name} no WhatsApp!')" class="px-3 py-1.5 rounded-lg bg-[#25D366] text-slate-950 font-bold cursor-pointer">Acionar</button>
+        </div>
+      `).join('');
+    }
 
     function renderEva() {
-      const box = document.getElementById('eva-chat-box');
-      box.innerHTML = state.messages.map((m) => `
+      const box = document.getElementById('eva-chat');
+      box.innerHTML = state.evaMsgs.map((m) => `
         <div class="flex ${m.role === 'client' ? 'justify-end' : 'justify-start'}">
-          <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm shadow-2xs ${
-            m.role === 'client' ? 'bg-[#DCF8C6] text-gray-900 rounded-tr-xs' : 'bg-white text-gray-900 rounded-tl-xs border border-gray-200'
-          }">
+          <div class="max-w-[82%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm shadow-2xs ${m.role === 'client' ? 'bg-[#DCF8C6] text-slate-900' : 'bg-white text-slate-900 border border-slate-200'}">
             <div>${m.text}</div>
-            <div class="text-[10px] text-gray-500 mt-1 text-right">${m.role === 'client' ? 'Cliente' : 'Eva V2'} · ${m.time}</div>
+            <div class="text-[10px] text-slate-500 mt-1 text-right">${m.role === 'client' ? 'Cliente' : 'Eva V2'} · ${m.time}</div>
           </div>
         </div>
       `).join('');
       box.scrollTop = box.scrollHeight;
-
-      const btn = document.getElementById('btn-toggle-eva-pause');
-      const heroSt = document.getElementById('eva-hero-status');
-      const topBadge = document.getElementById('topbar-eva-badge');
-      if (state.evaPaused) {
-        heroSt.textContent = '⏸ Eva Pausada (Standby Desligado) · Atendimento manual ativo';
-        heroSt.className = 'text-xs font-bold text-amber-400 mt-1';
-        btn.textContent = '▶ Reativar Standby da Eva';
-        btn.className = 'px-4 py-2.5 rounded-xl text-xs font-black text-white shadow bg-emerald-600 hover:bg-emerald-500 cursor-pointer';
-        topBadge.textContent = 'Eva Pausada';
-      } else {
-        heroSt.textContent = '✓ Eva Conectada e Atendendo! · Número Demo: (61) 99999-0000';
-        heroSt.className = 'text-xs font-bold text-emerald-400 mt-1';
-        btn.textContent = '⏸ Pausar Eva';
-        btn.className = 'px-4 py-2.5 rounded-xl text-xs font-black text-white shadow bg-amber-600 hover:bg-amber-500 cursor-pointer';
-        topBadge.textContent = 'Eva Conectada';
-      }
-      document.getElementById('eva-score-pill').textContent = `Score ${state.evaScore}/100`;
-      document.getElementById('eva-score-bar').style.width = `${state.evaScore}%`;
-      document.getElementById('eva-intent').textContent = state.evaIntent;
-      document.getElementById('eva-offer').textContent = state.evaOffer;
+      const line = document.getElementById('eva-status-line');
+      const btn = document.getElementById('btn-eva-pause');
+      line.textContent = state.evaPaused ? '⏸ Eva Pausada (Standby Desligado)' : '✓ Eva Conectada e Atendendo! · Número Demo: (61) 99999-0000';
+      line.className = `text-xs font-bold mt-1 ${state.evaPaused ? 'text-amber-400' : 'text-emerald-400'}`;
+      btn.textContent = state.evaPaused ? '▶ Reativar Standby da Eva' : '⏸ Pausar Eva';
+      btn.className = `px-4 py-2 rounded-xl text-white text-xs font-black cursor-pointer ${state.evaPaused ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-amber-600 hover:bg-amber-500'}`;
     }
 
-    function sendEvaMsg(text) {
-      if (!text.trim()) return;
+    function sendEva(txt) {
+      if (!txt.trim()) return;
       const t = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-      state.messages.push({ role: 'client', text: text.trim(), time: t });
+      state.evaMsgs.push({ role: 'client', text: txt.trim(), time: t });
       if (!state.evaPaused) {
-        const l = text.toLowerCase();
-        let reply = 'Perfeito! Consigo montar o Combo 1 Giga + Claro TV+ Box + Pós com condições especiais de portabilidade e instalação em 24h úteis. Quer que eu simule o valor mensal exato?';
-        if (/fechar|cpf|instala/.test(l)) {
-          state.evaScore = 98;
-          state.evaIntent = 'Fechamento Imediato — Combo 1 Giga + TV+ Box';
-          reply = 'Excelente! Pré-aprovei sua oferta no Claro Órion com Score 98/100 e janela de instalação em 24h úteis. Clique em "+ Salvar Lead no CRM" no topo do chat para ver o lead entrando na carteira!';
-        } else if (/multa|caro/.test(l)) {
-          state.evaScore = 90;
-          state.evaIntent = 'Quebra de Objeção (Multa / Preço)';
-          reply = 'Entendo totalmente! A economia mensal do combo + bônus de portabilidade compensa rapidamente qualquer multa pontual — e você passa a ter Wi-Fi 6 + 5G pagando poucos reais por dia.';
-        } else if (/portabilidade|smartphone|aparelho/.test(l)) {
-          state.evaScore = 92;
-          state.evaIntent = 'Portabilidade + Desconto Smartphone 5G';
-          state.evaOffer = 'Pós 100GB + Smartphone até 45% OFF · R$ 169,90/mês';
-          reply = 'Na portabilidade para o Pós 100GB (R$ 169,90/mês), o sistema libera até 45% de desconto em smartphones 5G novos! Qual modelo você prefere simular?';
-        }
-        state.messages.push({ role: 'eva', text: reply, time: t });
+        const l = txt.toLowerCase();
+        let rep = 'Perfeito! No Combo 1 Giga + Claro TV+ Box + Pós 50GB você garante Wi-Fi 6 e instalação prioritária em 24h úteis. Posso pré-aprovar no seu CPF?';
+        if (/multa|caro/.test(l)) rep = 'Entendo totalmente! A economia mensal do combo + bônus de portabilidade paga essa multa em pouquíssimo tempo e sai por poucos reais ao dia.';
+        else if (/portabilidade|celular/.test(l)) rep = 'Na portabilidade você desbloqueia até 60% de desconto em smartphones 5G novos no Pós! Qual aparelho gostaria de simular?';
+        else if (/fechado|aprovar/.test(l)) rep = 'Excelente! Oferta pré-aprovada com Score 98/100. Clique em "+ Salvar Lead no CRM" para registrar na carteira Órion!';
+        state.evaMsgs.push({ role: 'eva', text: rep, time: t });
       }
-      save();
-      renderEva();
+      save(); renderEva();
     }
 
-    function renderGarimpo() {
-      const items = [
-        { name: 'Carlos Henrique (Demo)', reason: 'Carência de aparelho encerrada há 5 dias', offer: 'Upgrade Smartphone 5G até 45% OFF', temp: 'Alta Prioridade' },
-        { name: 'Renata Azevedo (Demo)', reason: 'Orçamento de 1 Giga parado há 48h', offer: 'Isenção de instalação + Max incluso', temp: 'Recuperação' },
-        { name: 'Thiago Santana (Demo)', reason: 'Elegível para consolidação Multi-Linhas', offer: 'Combo 1 Giga + 3 Linhas Pós', temp: 'VIP Garimpo' },
-        { name: 'Lucas Ferreira (Demo)', reason: 'Risco de churn — fatura fora do combo', offer: 'Migração Combo com economia de R$ 65/mês', temp: 'Anti-Churn' }
-      ];
-      document.getElementById('garimpo-grid').innerHTML = items.map((g, i) => `
-        <div class="card-surface bg-white rounded-2xl p-5 border border-gray-200 shadow-xs flex flex-col justify-between gap-3">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-gray-900 text-main">${g.name}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-[#DA291C] border border-red-200">${g.temp}</span>
-            </div>
-            <p class="text-xs text-gray-500 mt-1">${g.reason}</p>
-            <div class="text-xs font-bold text-emerald-700 mt-2">Oferta sugerida: ${g.offer}</div>
-          </div>
-          <button type="button" onclick="this.textContent='✓ Abordagem disparada via Eva V2'" class="self-start px-3.5 py-2 rounded-xl bg-[#25D366] hover:brightness-95 text-slate-950 font-extrabold text-xs cursor-pointer">
-            Acionar via Eva (WhatsApp)
-          </button>
+    function renderHistory() {
+      document.getElementById('history-list').innerHTML = state.history.map((h) => `
+        <div class="flex items-start gap-3">
+          <span class="w-3 h-3 rounded-full border-2 border-blue-500 mt-1 shrink-0"></span>
+          <div><div class="text-sm font-bold text-slate-900">${h.title}</div><div class="text-xs text-slate-400 mt-0.5">🕒 ${h.time}</div></div>
         </div>
       `).join('');
     }
 
-    function renderSim() {
-      const name = document.getElementById('sim-name').value.trim() || 'Cliente';
-      const [nName, nVal] = document.getElementById('sim-net').value.split('|');
-      const [mName, mVal] = document.getElementById('sim-mob').value.split('|');
-      const addons = [...document.querySelectorAll('.sim-addon:checked')].map((el) => {
-        const [aName, aVal] = el.value.split('|');
-        return { name: aName, val: Number(aVal) };
-      });
-      const total = Number(nVal) + Number(mVal) + addons.reduce((s, a) => s + a.val, 0);
-      const daily = total / 30;
-      const parts = [Number(nVal) > 0 ? nName : null, Number(mVal) > 0 ? mName : null, ...addons.map((a) => a.name)].filter(Boolean);
-      document.getElementById('sim-total').textContent = brl(total);
-      document.getElementById('sim-daily').textContent = `${brl(daily)}/dia`;
-      document.getElementById('sim-text').textContent =
-        `Olá ${name}! Segue sua proposta personalizada Claro Órion:\n\n` +
-        `• Pacote: ${parts.join(' + ') || 'Personalizado'}\n` +
-        `• Total mensal: ${brl(total)} (apenas ${brl(daily)} por dia)\n` +
-        `• Instalação prioritária em até 24h úteis\n\n` +
-        `Posso aprovar essa condição no sistema hoje?`;
-    }
-
-    function renderInstallations() {
-      document.getElementById('nav-badge-inst').textContent = state.installations.length;
-      document.getElementById('inst-tbody').innerHTML = state.installations.map((ins) => `
-        <tr class="hover:bg-gray-50/80">
-          <td class="py-3 px-4 font-bold text-gray-900 text-main">${ins.client}</td>
-          <td class="py-3 px-4 text-gray-700 text-main">${ins.pkg}</td>
-          <td class="py-3 px-4 font-mono text-xs text-gray-600">${ins.slot}</td>
-          <td class="py-3 px-4 font-mono font-bold text-emerald-700">${brl(ins.comm)}</td>
-          <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${ins.status === 'Instalado' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${ins.status}</span></td>
-          <td class="py-3 px-4 text-right">
-            ${ins.status !== 'Instalado' ? `<button type="button" onclick="completeInst(${ins.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer">Marcar Instalado</button>` : '<span class="text-xs font-bold text-emerald-600">✓ Comissão Liberada</span>'}
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    window.completeInst = (id) => {
-      const ins = state.installations.find((x) => x.id === id);
-      if (ins) { ins.status = 'Instalado'; ins.slot = 'Concluída'; save(); renderInstallations(); }
-    };
-
-    function renderObjections() {
-      const q = document.getElementById('obj-search').value.trim().toLowerCase();
-      const list = OBJECTIONS.filter((o) => !q || `${o.cat} ${o.kw} ${o.text}`.toLowerCase().includes(q));
-      document.getElementById('obj-grid').innerHTML = list.map((o) => `
-        <div class="card-surface bg-white rounded-2xl p-5 border border-gray-200 shadow-xs flex flex-col justify-between gap-3">
-          <div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-[#DA291C]">${o.cat}</span>
-            <p class="text-sm text-gray-700 text-main leading-relaxed mt-3">${o.text}</p>
-          </div>
-          <button type="button" onclick="navigator.clipboard?.writeText('${o.text.replace(/'/g, "\\'")}');this.textContent='✓ Script Copiado!'" class="self-start px-3.5 py-1.5 rounded-xl bg-gray-900 hover:bg-[#DA291C] text-white text-xs font-bold cursor-pointer transition-colors">
-            Copiar Script
-          </button>
-        </div>
-      `).join('');
-    }
-
-    // Bind nav (desktop + mobile clone)
-    const mobileNavClone = document.getElementById('mobile-nav-clone');
-    mobileNavClone.innerHTML = document.getElementById('desktop-nav').innerHTML;
+    // Wiring
+    document.getElementById('mobile-nav-clone').innerHTML = document.getElementById('desktop-nav').innerHTML;
     document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
     document.getElementById('btn-open-mobile').addEventListener('click', () => document.getElementById('mobile-drawer').classList.remove('hidden'));
     document.getElementById('btn-close-mobile').addEventListener('click', () => document.getElementById('mobile-drawer').classList.add('hidden'));
-    document.getElementById('btn-toggle-dark').addEventListener('click', () => document.body.classList.toggle('dark-mode'));
+    document.getElementById('crm-search').addEventListener('input', renderClients);
+    document.getElementById('btn-filter-gold').addEventListener('click', () => { state.goldOnly = !state.goldOnly; renderClients(); });
+    document.getElementById('btn-fila-ataque').addEventListener('click', () => { state.statusFilter = 'Lead Qualificado'; renderClients(); showToast('Filtrando Fila de Ataque de Hoje!'); });
+    document.getElementById('btn-mode-list').addEventListener('click', () => {
+      document.getElementById('crm-list-view').classList.remove('hidden');
+      document.getElementById('crm-kanban-view').classList.add('hidden');
+      document.getElementById('btn-mode-list').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-900 cursor-pointer';
+      document.getElementById('btn-mode-kanban').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 cursor-pointer';
+    });
+    document.getElementById('btn-mode-kanban').addEventListener('click', () => {
+      document.getElementById('crm-list-view').classList.add('hidden');
+      document.getElementById('crm-kanban-view').classList.remove('hidden');
+      document.getElementById('btn-mode-kanban').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-900 cursor-pointer';
+      document.getElementById('btn-mode-list').className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 cursor-pointer';
+    });
 
-    document.getElementById('mode-list').addEventListener('click', () => {
-      document.getElementById('clients-list-wrap').classList.remove('hidden');
-      document.getElementById('clients-kanban-wrap').classList.add('hidden');
-      document.getElementById('mode-list').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-900 shadow-xs cursor-pointer';
-      document.getElementById('mode-kanban').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-gray-500 cursor-pointer';
+    ['prop-lead', 'prop-net', 'prop-tv', 'prop-pts', 'prop-mob', 'prop-deps', 'prop-template'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', renderProposal);
+      document.getElementById(id).addEventListener('input', renderProposal);
     });
-    document.getElementById('mode-kanban').addEventListener('click', () => {
-      document.getElementById('clients-list-wrap').classList.add('hidden');
-      document.getElementById('clients-kanban-wrap').classList.remove('hidden');
-      document.getElementById('mode-kanban').className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-900 shadow-xs cursor-pointer';
-      document.getElementById('mode-list').className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-gray-500 cursor-pointer';
-    });
-
-    document.getElementById('client-search').addEventListener('input', renderClients);
-    document.getElementById('client-stage-filter').addEventListener('change', renderClients);
-    document.getElementById('eva-chat-form').addEventListener('submit', (e) => { e.preventDefault(); const i = document.getElementById('eva-chat-input'); sendEvaMsg(i.value); i.value = ''; });
-    document.querySelectorAll('.eva-quick').forEach((b) => b.addEventListener('click', () => sendEvaMsg(b.dataset.msg)));
-    document.getElementById('btn-toggle-eva-pause').addEventListener('click', () => { state.evaPaused = !state.evaPaused; save(); renderEva(); });
-    document.getElementById('btn-eva-push-crm').addEventListener('click', () => {
-      const id = state.clients.reduce((m, c) => Math.max(m, c.id), 0) + 1;
-      state.clients.unshift({ id, name: `Lead Eva #${id} (Demo)`, phone: '(61) 99999-0000', plan: state.evaOffer.split('·')[0].trim(), stage: 'Em Atendimento (Eva)', value: 249.9, tag: `Score ${state.evaScore}` });
-      save(); renderClients(); setView('clients');
-    });
-    ['sim-name', 'sim-net', 'sim-mob'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', renderSim);
-      document.getElementById(id).addEventListener('change', renderSim);
-    });
-    document.querySelectorAll('.sim-addon').forEach((cb) => cb.addEventListener('change', renderSim));
     document.getElementById('btn-copy-prop').addEventListener('click', () => {
-      navigator.clipboard?.writeText(document.getElementById('sim-text').textContent).catch(() => {});
-      document.getElementById('copy-prop-label').textContent = '✓ Proposta Copiada!';
-      setTimeout(() => { document.getElementById('copy-prop-label').textContent = 'Copiar Proposta para WhatsApp'; }, 1800);
+      navigator.clipboard?.writeText(document.getElementById('prop-text').value).catch(() => {});
+      showToast('Proposta copiada para a área de transferência!');
     });
-    document.getElementById('obj-search').addEventListener('input', renderObjections);
+    document.getElementById('btn-clear-prop').addEventListener('click', () => {
+      document.getElementById('prop-net').value = '|0';
+      document.getElementById('prop-tv').value = '|0';
+      document.getElementById('prop-mob').value = '|0';
+      document.getElementById('prop-pts').value = '0';
+      document.getElementById('prop-deps').value = '0';
+      renderProposal();
+    });
 
-    const modal = document.getElementById('modal-client');
-    document.getElementById('btn-new-client').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
-    document.getElementById('btn-close-client').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+    document.getElementById('form-chk').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.checklist.unshift({ id: Date.now(), text: document.getElementById('chk-input').value.trim(), cat: document.getElementById('chk-cat').value, prio: document.getElementById('chk-prio').value, done: false });
+      e.target.reset(); save(); renderChecklist();
+    });
+    document.getElementById('btn-chk-reset').addEventListener('click', () => { state.checklist.forEach((c) => c.done = false); save(); renderChecklist(); });
+    document.getElementById('btn-chk-clear').addEventListener('click', () => { state.checklist = state.checklist.filter((c) => !c.done); save(); renderChecklist(); });
+
+    document.querySelectorAll('.pcat-btn').forEach((b) => b.addEventListener('click', () => {
+      state.pricingCat = b.dataset.pcat;
+      document.querySelectorAll('.pcat-btn').forEach((x) => {
+        const a = x.dataset.pcat === state.pricingCat;
+        x.className = `pcat-btn px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${a ? 'bg-[#7C3AED] text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600'}`;
+      });
+      renderPricing();
+    }));
+
+    document.getElementById('btn-eva-pause').addEventListener('click', () => { state.evaPaused = !state.evaPaused; save(); renderEva(); });
+    document.getElementById('eva-form').addEventListener('submit', (e) => { e.preventDefault(); const i = document.getElementById('eva-inp'); sendEva(i.value); i.value = ''; });
+    document.querySelectorAll('.eva-q').forEach((b) => b.addEventListener('click', () => sendEva(b.dataset.msg)));
+    document.getElementById('btn-eva-to-crm').addEventListener('click', () => {
+      const id = Date.now();
+      state.clients.unshift({ id, name: 'Lead Qualificado Eva (Demo)', phone: '(61) 99999-0000', ret: 'Hoje', status: 'Lead Qualificado', gold: true });
+      state.history.unshift({ title: 'Eva V2 salvou novo lead ilustrativo no CRM', time: 'Agora mesmo' });
+      save(); renderClients(); renderHistory(); setView('clients'); showToast('Lead da Eva V2 salvo na carteira!');
+    });
+
+    const mc = document.getElementById('modal-client');
+    document.getElementById('btn-open-new-client').addEventListener('click', () => { mc.classList.remove('hidden'); mc.classList.add('flex'); });
+    document.getElementById('btn-close-client').addEventListener('click', () => { mc.classList.add('hidden'); mc.classList.remove('flex'); });
     document.getElementById('form-client').addEventListener('submit', (e) => {
       e.preventDefault();
-      const id = state.clients.reduce((m, c) => Math.max(m, c.id), 0) + 1;
-      state.clients.unshift({
-        id,
-        name: document.getElementById('nc-name').value.trim(),
-        phone: document.getElementById('nc-phone').value.trim(),
-        plan: document.getElementById('nc-plan').value.trim(),
-        stage: 'Novo Lead',
-        value: Number(document.getElementById('nc-val').value || 0),
-        tag: 'Cadastro Manual'
-      });
-      e.target.reset(); modal.classList.add('hidden'); modal.classList.remove('flex'); save(); renderClients(); setView('clients');
+      state.clients.unshift({ id: Date.now(), name: document.getElementById('nc-name').value.trim(), phone: document.getElementById('nc-phone').value.trim(), ret: 'Hoje', status: document.getElementById('nc-status').value, gold: false });
+      e.target.reset(); mc.classList.add('hidden'); mc.classList.remove('flex'); save(); renderClients(); showToast('Novo cliente ilustrativo cadastrado!');
     });
 
+    document.getElementById('btn-download-backup').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'orion-demo-backup.json'; a.click();
+      showToast('Backup JSON baixado!');
+    });
     document.getElementById('btn-reset-demo').addEventListener('click', () => {
-      state = freshState(); save(); renderClients(); renderEva(); renderInstallations(); renderSim(); renderObjections();
+      state = initialState(); save(); renderClients(); renderProposal(); renderInstallations(); renderChecklist(); renderEva(); renderHistory(); showToast('Demo restaurada!');
     });
 
-    lucide.createIcons();
+    renderTemplates();
     renderClients();
-    renderEva();
-    renderGarimpo();
-    renderSim();
+    renderProposal();
     renderInstallations();
+    renderChecklist();
     renderObjections();
+    renderPricing();
+    renderGarimpo();
+    renderEva();
+    renderHistory();
+    lucide.createIcons();
   </script>
 </body>
 </html>
