@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claro Órion Eva — Demo Interativa Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #07090f; color: #f8fafc; font-family: Inter, system-ui, sans-serif; }
+    .glass { background: rgba(15, 20, 32, 0.82); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.08); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <!-- Demo Notice Banner -->
+  <div class="sticky top-0 z-50 bg-[#140a0d] border-b border-rose-500/30 px-4 py-2 text-xs text-rose-100 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+      <span>
+        <strong class="text-rose-400">VERSÃO DE TESTE INTERATIVA:</strong>
+        Claro Órion + Eva V2 SDR com dados 100% fictícios e ilustrativos · Sem tela de login.
+      </span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btn-reset-demo" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white transition-colors cursor-pointer">
+        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+        <span>Resetar Demo</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="flex-1 flex flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full lg:w-72 bg-[#0a0d16] border-b lg:border-b-0 lg:border-r border-white/10 p-4 flex flex-col justify-between gap-4 shrink-0">
+      <div class="space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 via-red-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
+            <i data-lucide="orbit" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-base text-white leading-tight">Claro Órion <span class="text-cyan-400">Eva</span></div>
+            <div class="font-mono text-[10px] text-slate-400 uppercase tracking-wider">CRM V2 + SDR WhatsApp IA</div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] text-slate-400 uppercase">Agente SDR</span>
+            <span id="sidebar-eva-status" class="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>ONLINE 24/7
+            </span>
+          </div>
+          <div class="text-sm font-semibold text-white">Eva V2 · WhatsApp + Gemini</div>
+          <div class="text-[11px] text-slate-400">Integrada ao Funil Órion V2</div>
+        </div>
+
+        <nav class="grid grid-cols-2 lg:grid-cols-1 gap-1.5" id="nav-tabs">
+          <button type="button" data-tab="eva" class="tab-btn flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer bg-cyan-500/15 border-cyan-400/40 text-white">
+            <i data-lucide="bot" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+            <span>Eva V2 — SDR IA</span>
+          </button>
+          <button type="button" data-tab="crm" class="tab-btn flex items-center justify-between gap-2 text-left px-3.5 py-2.5 rounded-xl text-xs font-medium border border-transparent text-slate-300 hover:bg-white/[0.04] transition-all cursor-pointer">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="kanban" class="w-4 h-4 text-rose-400 shrink-0"></i>
+              <span>CRM &amp; Garimpo</span>
+            </span>
+            <span id="badge-leads" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-slate-200">6</span>
+          </button>
+          <button type="button" data-tab="simulador" class="tab-btn flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl text-xs font-medium border border-transparent text-slate-300 hover:bg-white/[0.04] transition-all cursor-pointer">
+            <i data-lucide="calculator" class="w-4 h-4 text-amber-400 shrink-0"></i>
+            <span>Simulador de Ofertas</span>
+          </button>
+          <button type="button" data-tab="objecoes" class="tab-btn flex items-center gap-2.5 text-left px-3.5 py-2.5 rounded-xl text-xs font-medium border border-transparent text-slate-300 hover:bg-white/[0.04] transition-all cursor-pointer">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-purple-400 shrink-0"></i>
+            <span>Quebra de Objeções</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block p-3 rounded-xl bg-white/[0.02] border border-white/10 text-[11px] text-slate-400 space-y-1.5">
+        <div class="font-mono text-[10px] text-cyan-400 uppercase">Dica de Exploração</div>
+        <p>Converse com a Eva V2, envie o lead qualificado direto para o CRM Órion, simule combos e copie scripts de objeção em 1 clique.</p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass rounded-2xl p-4">
+          <div class="font-mono text-[10px] uppercase text-slate-400">Leads na Carteira</div>
+          <div id="kpi-leads" class="font-display text-2xl font-extrabold text-white mt-1 tabular-nums">6</div>
+          <div class="text-[11px] text-emerald-400 mt-0.5">Sincronizado com Eva V2</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="font-mono text-[10px] uppercase text-slate-400">Elegíveis Garimpo</div>
+          <div id="kpi-garimpo" class="font-display text-2xl font-extrabold text-cyan-400 mt-1 tabular-nums">4</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Troca / Upgrade liberado</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="font-mono text-[10px] uppercase text-slate-400">Atendimentos Eva IA</div>
+          <div id="kpi-eva-msgs" class="font-display text-2xl font-extrabold text-rose-400 mt-1 tabular-nums">42</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Resposta média &lt; 3s</div>
+        </div>
+        <div class="glass rounded-2xl p-4">
+          <div class="font-mono text-[10px] uppercase text-slate-400">Receita Estimada</div>
+          <div id="kpi-mrr" class="font-display text-2xl font-extrabold text-emerald-400 mt-1 tabular-nums">R$ 1.849</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Funil ativo mensal</div>
+        </div>
+      </div>
+
+      <!-- TAB 1: EVA V2 SDR -->
+      <section id="tab-eva" class="tab-panel space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h1 class="font-display text-xl sm:text-2xl font-bold text-white">Simulador Eva V2 — SDR WhatsApp com IA</h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Teste como a Eva qualifica leads, consulta o catálogo de ofertas, contorna objeções e sincroniza oportunidades no CRM Órion.</p>
+          </div>
+          <button id="btn-reset-chat" type="button" class="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/10 border border-white/10 text-xs font-mono text-slate-300 cursor-pointer self-start sm:self-auto">
+            Reiniciar Chat
+          </button>
+        </div>
+
+        <div id="handoff-banner" class="hidden glass rounded-2xl px-4 py-3 border-amber-500/40 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-amber-200">
+            <strong>Transbordo Humano Ativado:</strong> Eva pausou as respostas automáticas e notificou o executivo comercial com o resumo do lead.
+          </div>
+          <button id="btn-resume-eva" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer whitespace-nowrap">
+            Retomar Eva IA
+          </button>
+        </div>
+
+        <!-- Quick Prompts -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="quick-msg px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/40 text-xs text-cyan-300 cursor-pointer transition-all" data-msg="Quero ver opções de plano Pós + Fibra para minha casa">Combo Pós + Fibra</button>
+          <button type="button" class="quick-msg px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-cyan-500/15 border border-white/10 hover:border-cyan-400/40 text-xs text-cyan-300 cursor-pointer transition-all" data-msg="Tenho interesse em portabilidade com desconto em smartphone novo">Portabilidade + Aparelho</button>
+          <button type="button" class="quick-msg px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-rose-500/15 border border-white/10 hover:border-rose-400/40 text-xs text-rose-300 cursor-pointer transition-all" data-msg="Achei caro e ainda tenho multa de fidelidade na operadora atual">Objeção: Caro / Multa</button>
+          <button type="button" class="quick-msg px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-400/40 text-xs text-emerald-300 cursor-pointer transition-all" data-msg="Gostei da oferta! Pode fechar o Combo 500 Mega + Pós 50GB no meu CPF">Confirmar Fechamento</button>
+          <button type="button" class="quick-msg px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/40 text-xs text-amber-300 cursor-pointer transition-all" data-msg="Quero falar direto com um consultor humano">Transbordo Humano</button>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-4">
+          <!-- Chat Window -->
+          <div class="lg:col-span-8 glass rounded-2xl flex flex-col h-[460px] overflow-hidden">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-cyan-500 flex items-center justify-center font-display font-bold text-xs text-white">EV</div>
+                <div>
+                  <div class="text-sm font-semibold text-white">Eva V2 · Consultora Digital</div>
+                  <div id="eva-status-text" class="text-[11px] text-emerald-400 font-mono">IA Ativa · Qualificando em tempo real</div>
+                </div>
+              </div>
+              <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-400/20">WhatsApp Simulado</span>
+            </div>
+
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm"></div>
+
+            <form id="chat-form" class="p-3 border-t border-white/10 flex gap-2 bg-black/20">
+              <input id="chat-input" type="text" placeholder="Digite como um cliente interessado no WhatsApp..." class="flex-1 h-10 px-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+              <button type="submit" class="h-10 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 text-xs font-bold hover:brightness-110 cursor-pointer">
+                Enviar
+              </button>
+            </form>
+          </div>
+
+          <!-- Live Lead Qualification Card -->
+          <div class="lg:col-span-4 glass rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-cyan-400">Telemetria Eva V2</span>
+                <span id="lead-temp-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">QUENTE</span>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="text-slate-400">Score de Qualificação</span>
+                  <span id="lead-score-val" class="font-mono font-bold text-white">78 / 100</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div id="lead-score-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500" style="width: 78%"></div>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs">
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10">
+                  <div class="font-mono text-[10px] text-slate-400 uppercase">Intenção Detectada</div>
+                  <div id="lead-intent" class="font-semibold text-white mt-0.5">Combo Pós + Fibra Residencial</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10">
+                  <div class="font-mono text-[10px] text-slate-400 uppercase">Regra de Garimpo</div>
+                  <div id="lead-garimpo-rule" class="font-semibold text-cyan-300 mt-0.5">Elegível para Portabilidade + Bônus</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10">
+                  <div class="font-mono text-[10px] text-slate-400 uppercase">Oferta Recomendada</div>
+                  <div id="lead-offer" class="font-semibold text-emerald-300 mt-0.5">Combo 500 Mega + Pós 50GB — R$ 219,90/mês</div>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-push-to-crm" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-500 to-indigo-500 hover:brightness-110 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Enviar Lead Qualificado ao CRM</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CRM & GARIMPO -->
+      <section id="tab-crm" class="tab-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display text-xl sm:text-2xl font-bold text-white">Carteira Inteligente Órion V2 &amp; Garimpo</h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Acompanhe leads qualificados pela Eva V2, filtre por elegibilidade de garimpo e avance oportunidades no funil.</p>
+          </div>
+          <button id="btn-open-new-lead" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Novo Lead Ilustrativo</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="crm-search" type="text" placeholder="Buscar por nome, plano ou tag..." class="flex-1 min-w-[200px] h-10 px-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <select id="crm-stage-filter" class="h-10 px-3 rounded-xl bg-[#0e1320] border border-white/10 text-xs text-slate-200">
+            <option value="all">Todas as etapas</option>
+            <option value="Garimpo / Novo">Garimpo / Novo</option>
+            <option value="Qualificado Eva IA">Qualificado Eva IA</option>
+            <option value="Proposta Enviada">Proposta Enviada</option>
+            <option value="Fechado">Fechado</option>
+          </select>
+        </div>
+
+        <div class="glass rounded-2xl overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead>
+              <tr class="border-b border-white/10 text-[11px] font-mono uppercase text-slate-400">
+                <th class="py-3 px-4">Cliente Ilustrativo</th>
+                <th class="py-3 px-4">Oferta / Interesse</th>
+                <th class="py-3 px-4">Score &amp; Garimpo</th>
+                <th class="py-3 px-4">Valor/mês</th>
+                <th class="py-3 px-4">Etapa do Funil</th>
+                <th class="py-3 px-4 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="crm-tbody" class="divide-y divide-white/[0.06]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: SIMULADOR DE OFERTAS -->
+      <section id="tab-simulador" class="tab-panel hidden space-y-4">
+        <div>
+          <h1 class="font-display text-xl sm:text-2xl font-bold text-white">Simulador de Ofertas &amp; Gerador de Proposta</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Monte combinações de planos, calcule custo diário e copie a proposta pronta para o WhatsApp.</p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 glass rounded-2xl p-5 space-y-4">
+            <div>
+              <label class="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">Nome do Cliente (Ilustrativo)</label>
+              <input id="sim-name" type="text" value="Carlos Henrique" class="w-full h-10 px-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">Plano Móvel</label>
+              <select id="sim-mobile" class="w-full h-10 px-3 rounded-xl bg-[#0e1320] border border-white/10 text-sm text-white">
+                <option value="Pós 50GB + Apps Ilimitados|119.90">Pós 50GB + Apps Ilimitados (R$ 119,90)</option>
+                <option value="Pós 100GB + Passaporte Américas|169.90">Pós 100GB + Passaporte Américas (R$ 169,90)</option>
+                <option value="Controle 25GB + WhatsApp|69.90">Controle 25GB + WhatsApp (R$ 69,90)</option>
+                <option value="Nenhum|0">Sem plano móvel</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">Banda Larga Fibra</label>
+              <select id="sim-fibra" class="w-full h-10 px-3 rounded-xl bg-[#0e1320] border border-white/10 text-sm text-white">
+                <option value="Fibra 500 Mega + Wi-Fi 6|99.90">Fibra 500 Mega + Wi-Fi 6 (R$ 99,90)</option>
+                <option value="Fibra 1 Giga Ultra|149.90">Fibra 1 Giga Ultra (R$ 149,90)</option>
+                <option value="Nenhum|0">Sem fibra residencial</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">Benefício / Desconto Especial</label>
+              <select id="sim-bonus" class="w-full h-10 px-3 rounded-xl bg-[#0e1320] border border-white/10 text-sm text-white">
+                <option value="Desconto de até 45% em smartphone 5G novo">Desconto de até 45% em smartphone 5G novo</option>
+                <option value="Isenção de taxa de instalação + 20GB bônus portabilidade">Isenção de instalação + 20GB bônus portabilidade</option>
+                <option value="Streaming incluso sem custo adicional por 12 meses">Streaming incluso por 12 meses</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 glass rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                  <div class="font-mono text-[10px] text-slate-400 uppercase">Total Mensal</div>
+                  <div id="sim-total" class="font-display text-2xl font-extrabold text-white mt-1 tabular-nums">R$ 219,80</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                  <div class="font-mono text-[10px] text-slate-400 uppercase">Custo Diário</div>
+                  <div id="sim-daily" class="font-display text-2xl font-extrabold text-cyan-400 mt-1 tabular-nums">R$ 7,33/dia</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="font-mono text-[10px] uppercase text-slate-400 mb-1.5">Proposta Pronta para WhatsApp</div>
+                <pre id="sim-preview" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-200 bg-black/40 border border-white/10 rounded-xl p-4 leading-relaxed"></pre>
+              </div>
+            </div>
+
+            <button id="btn-copy-proposal" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer hover:brightness-110">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span id="copy-proposal-label">Copiar Proposta em 1 Clique</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: QUEBRA DE OBJEÇÕES -->
+      <section id="tab-objecoes" class="tab-panel hidden space-y-4">
+        <div>
+          <h1 class="font-display text-xl sm:text-2xl font-bold text-white">Central de Quebra de Objeções</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Argumentos comerciais testados e integrados ao treinamento da Eva V2.</p>
+        </div>
+
+        <input id="obj-search" type="text" placeholder="Pesquisar objeção (ex: multa, caro, pensar, sinal)..." class="w-full h-11 px-4 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+
+        <div id="obj-grid" class="grid md:grid-cols-2 gap-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Novo Lead -->
+  <div id="modal-new-lead" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass rounded-2xl p-6 w-full max-w-md space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-lg text-white">Novo Lead Ilustrativo</h2>
+        <button id="btn-close-lead-modal" type="button" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-new-lead" class="space-y-3">
+        <input id="nl-name" type="text" required placeholder="Nome completo (fictício)" class="w-full h-10 px-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white" />
+        <input id="nl-offer" type="text" required placeholder="Oferta de interesse (ex: Combo 500M + Pós)" class="w-full h-10 px-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white" />
+        <input id="nl-value" type="number" step="0.01" min="1" required placeholder="Valor mensal estimado (R$)" class="w-full h-10 px-3.5 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white font-mono" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-bold text-xs cursor-pointer">Adicionar ao CRM</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'claro_orion_eva_demo_v1';
+
+    const DEFAULT_OBJECTIONS = [
+      { id: 1, category: 'Fidelidade / Multa', keywords: 'multa fidelidade cancelar operadora', script: 'A multa da operadora atual é um custo pontual de um serviço que já não te entrega o melhor custo-benefício. Com a economia mensal e o bônus de portabilidade aqui, essa diferença se paga rapidamente — e você já passa a usar rede 5G + Wi-Fi 6.' },
+      { id: 2, category: 'Preço / Orçamento', keywords: 'caro preco valor dinheiro orcamento', script: 'Entendo totalmente cuidar do orçamento. Olhando no detalhe, a diferença real entre o que você paga hoje e esse combo completo dá menos de R$ 2 por dia — já incluindo apps ilimitados e desconto em aparelho novo.' },
+      { id: 3, category: 'Vou Pensar', keywords: 'pensar consultar esposa marido depois', script: 'Claro, é super importante decidir com calma! Como a condição especial de garimpo e o bônus de portabilidade ficam ativos hoje, posso deixar a simulação pré-reservada sem compromisso enquanto você confirma?' },
+      { id: 4, category: 'Sinal / Estabilidade', keywords: 'sinal cobertura internet trava fibra 5g', script: 'A nova rede 5G e a Fibra com Wi-Fi 6 foram desenhadas justamente para eliminar quedas em reuniões e streaming. Além disso, a instalação inclui teste de velocidade no local.' }
+    ];
+
+    function initialState() {
+      return {
+        evaCount: 42,
+        paused: false,
+        score: 78,
+        intent: 'Combo Pós + Fibra Residencial',
+        garimpoRule: 'Elegível para Portabilidade + Bônus',
+        offer: 'Combo 500 Mega + Pós 50GB — R$ 219,80/mês',
+        messages: [
+          { role: 'client', text: 'Olá! Vi que vocês trabalham com combos de fibra e celular. Quais opções vocês têm?', time: '09:14' },
+          { role: 'eva', text: 'Olá! Eu sou a Eva, consultora digital do Claro Órion ✨ Temos o Combo 500 Mega Wi-Fi 6 + Pós 50GB por R$ 219,80/mês (apenas R$ 7,33/dia), com bônus de portabilidade. Você busca apenas linha móvel ou combo com fibra?', time: '09:14' }
+        ],
+        leads: [
+          { id: 1, name: 'Carlos Henrique (Demo)', phone: '(61) 99102-4411', offer: 'Combo 500M + Pós 50GB', garimpo: 'Troca Liberada 45% OFF', score: 94, value: 219.8, stage: 'Qualificado Eva IA' },
+          { id: 2, name: 'Patrícia Vasconcelos (Demo)', phone: '(61) 98214-7780', offer: 'Pós 100GB + Smartphone 5G', garimpo: 'Carência Encerrada', score: 89, value: 389.9, stage: 'Proposta Enviada' },
+          { id: 3, name: 'Eduardo Lima (Demo)', phone: '(61) 99550-1209', offer: 'Fibra 1 Giga Ultra', garimpo: 'Upgrade Residencial', score: 82, value: 149.9, stage: 'Garimpo / Novo' },
+          { id: 4, name: 'Renata Azevedo (Demo)', phone: '(61) 98443-9021', offer: 'Combo 500M + Controle 25GB', garimpo: 'Portabilidade Bônus', score: 96, value: 169.8, stage: 'Fechado' },
+          { id: 5, name: 'Thiago Santana (Demo)', phone: '(61) 99812-3345', offer: 'Pós 100GB Empresarial', garimpo: 'Elegível Multi-Linhas', score: 74, value: 499.9, stage: 'Qualificado Eva IA' },
+          { id: 6, name: 'Beatriz Alencar (Demo)', phone: '(61) 98761-5520', offer: 'Combo 1 Giga + Pós 100GB', garimpo: 'VIP Retenção', score: 91, value: 419.8, stage: 'Proposta Enviada' }
+        ]
+      };
+    }
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : initialState();
+      } catch {
+        return initialState();
+      }
+    })();
+
+    const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} };
+    const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function renderKPIs() {
+      document.getElementById('kpi-leads').textContent = state.leads.length;
+      document.getElementById('badge-leads').textContent = state.leads.length;
+      document.getElementById('kpi-garimpo').textContent = state.leads.filter((l) => l.score >= 80).length;
+      document.getElementById('kpi-eva-msgs').textContent = state.evaCount;
+      const total = state.leads.reduce((acc, l) => acc + Number(l.value || 0), 0);
+      document.getElementById('kpi-mrr').textContent = brl(total);
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = state.messages.map((m) => `
+        <div class="flex ${m.role === 'client' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[84%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed ${
+            m.role === 'client'
+              ? 'bg-cyan-500/20 border border-cyan-400/30 text-white rounded-tr-sm'
+              : 'bg-white/[0.06] border border-white/10 text-slate-200 rounded-tl-sm'
+          }">
+            <div>${m.text}</div>
+            <div class="font-mono text-[10px] text-slate-400 mt-1 text-right">${m.role === 'client' ? 'Lead' : 'Eva V2 IA'} · ${m.time}</div>
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+
+      document.getElementById('handoff-banner').classList.toggle('hidden', !state.paused);
+      document.getElementById('eva-status-text').textContent = state.paused
+        ? 'Aguardando Executivo Humano'
+        : 'IA Ativa · Qualificando em tempo real';
+      document.getElementById('eva-status-text').className = `text-[11px] font-mono ${state.paused ? 'text-amber-400' : 'text-emerald-400'}`;
+      document.getElementById('lead-score-val').textContent = `${state.score} / 100`;
+      document.getElementById('lead-score-bar').style.width = `${state.score}%`;
+      document.getElementById('lead-intent').textContent = state.intent;
+      document.getElementById('lead-garimpo-rule').textContent = state.garimpoRule;
+      document.getElementById('lead-offer').textContent = state.offer;
+      document.getElementById('lead-temp-badge').textContent = state.score >= 85 ? 'MUITO QUENTE' : state.score >= 65 ? 'QUENTE' : 'MORNO';
+    }
+
+    function evaluateEvaReply(text) {
+      const lower = text.toLowerCase();
+      state.evaCount += 1;
+
+      if (/humano|consultor|atendente/.test(lower)) {
+        state.paused = true;
+        return 'Perfeito! Pausei a automação por aqui e acionei um executivo comercial no painel Órion com todo o resumo do seu atendimento. Em instantes ele continua com você!';
+      }
+      if (/fechar|confirm|quero esse|pode aprovar/.test(lower)) {
+        state.score = 98;
+        state.intent = 'Fechamento Imediato — Combo 500M + Pós 50GB';
+        state.garimpoRule = 'Aprovado para Esteira Órion';
+        return 'Excelente escolha! Já deixei seu pedido pré-estruturado no Claro Órion com Score 98/100 (Combo 500 Mega + Pós 50GB — R$ 219,80/mês). Clique em "Enviar Lead Qualificado ao CRM" ao lado para visualizar no funil!';
+      }
+      if (/caro|multa|fidelidade/.test(lower)) {
+        state.score = Math.min(92, state.score + 8);
+        state.intent = 'Tratativa de Objeção (Multa / Valor)';
+        state.garimpoRule = 'Desconto Compensatório Elegível';
+        return 'Entendo totalmente! A multa atual é um custo pontual de um serviço que já não entrega o ideal. Aqui você ganha bônus de portabilidade e economia mensal que compensa rapidamente — o investimento real fica em apenas R$ 7,33/dia. Quer que eu simule no seu perfil?';
+      }
+      if (/portabilidade|aparelho|smartphone|troca/.test(lower)) {
+        state.score = 91;
+        state.intent = 'Portabilidade + Upgrade de Smartphone 5G';
+        state.garimpoRule = 'Garimpo VIP — Até 45% OFF em Aparelho';
+        state.offer = 'Pós 100GB + Desconto Smartphone 5G — R$ 169,90/mês';
+        return 'Ótima notícia! Pela regra de garimpo de portabilidade, você desbloqueia até 45% de desconto em smartphones 5G novos no Pós 100GB (R$ 169,90/mês). Qual marca de aparelho você prefere simular?';
+      }
+      state.score = Math.min(95, state.score + 5);
+      state.intent = 'Combo Fibra 500M + Pós 50GB';
+      state.offer = 'Combo 500 Mega + Pós 50GB — R$ 219,80/mês';
+      return 'No Combo 500 Mega Wi-Fi 6 + Pós 50GB você leva internet residencial estável e móvel 5G por R$ 219,80/mês (R$ 7,33/dia), com instalação inclusa. Deseja manter seu número atual via portabilidade?';
+    }
+
+    function sendMessage(text) {
+      if (!text.trim()) return;
+      const time = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      state.messages.push({ role: 'client', text: text.trim(), time });
+      if (!state.paused) {
+        state.messages.push({ role: 'eva', text: evaluateEvaReply(text), time });
+      }
+      save();
+      renderChat();
+      renderKPIs();
+    }
+
+    const STAGES = ['Garimpo / Novo', 'Qualificado Eva IA', 'Proposta Enviada', 'Fechado'];
+
+    function renderCRM() {
+      const q = document.getElementById('crm-search').value.trim().toLowerCase();
+      const stageFilter = document.getElementById('crm-stage-filter').value;
+      const rows = state.leads.filter((l) => {
+        const matchText = !q || `${l.name} ${l.offer} ${l.garimpo}`.toLowerCase().includes(q);
+        const matchStage = stageFilter === 'all' || l.stage === stageFilter;
+        return matchText && matchStage;
+      });
+      document.getElementById('crm-tbody').innerHTML = rows.map((l) => `
+        <tr class="hover:bg-white/[0.02]">
+          <td class="py-3 px-4">
+            <div class="font-semibold text-white">${l.name}</div>
+            <div class="font-mono text-[11px] text-slate-400">${l.phone}</div>
+          </td>
+          <td class="py-3 px-4 text-slate-200">${l.offer}</td>
+          <td class="py-3 px-4">
+            <span class="font-mono text-xs font-bold text-cyan-400">${l.score}/100</span>
+            <div class="text-[11px] text-slate-400">${l.garimpo}</div>
+          </td>
+          <td class="py-3 px-4 font-mono text-emerald-400 tabular-nums">${brl(l.value)}</td>
+          <td class="py-3 px-4">
+            <span class="px-2.5 py-1 rounded-full font-mono text-[10px] ${
+              l.stage === 'Fechado' ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-white/10 text-slate-200'
+            }">${l.stage}</span>
+          </td>
+          <td class="py-3 px-4 text-right">
+            ${l.stage !== 'Fechado'
+              ? `<button type="button" onclick="advanceLead(${l.id})" class="px-3 py-1 rounded-lg bg-cyan-400/15 hover:bg-cyan-400 text-cyan-300 hover:text-slate-950 font-mono text-[11px] font-semibold transition-all cursor-pointer">Avançar →</button>`
+              : '<span class="font-mono text-[11px] text-emerald-400">✓ Ganho</span>'}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.advanceLead = (id) => {
+      const lead = state.leads.find((l) => l.id === id);
+      if (!lead) return;
+      const idx = STAGES.indexOf(lead.stage);
+      if (idx >= 0 && idx < STAGES.length - 1) {
+        lead.stage = STAGES[idx + 1];
+        save();
+        renderCRM();
+        renderKPIs();
+      }
+    };
+
+    function renderSimulator() {
+      const name = document.getElementById('sim-name').value.trim() || 'Cliente';
+      const [mobName, mobVal] = document.getElementById('sim-mobile').value.split('|');
+      const [fibName, fibVal] = document.getElementById('sim-fibra').value.split('|');
+      const bonus = document.getElementById('sim-bonus').value;
+      const total = Number(mobVal) + Number(fibVal);
+      const daily = total / 30;
+      const items = [mobVal > 0 ? mobName : null, fibVal > 0 ? fibName : null].filter(Boolean).join(' + ') || 'Plano Personalizado';
+
+      document.getElementById('sim-total').textContent = brl(total);
+      document.getElementById('sim-daily').textContent = `${brl(daily)}/dia`;
+      document.getElementById('sim-preview').textContent =
+        `Olá ${name}! Montei sua condição exclusiva no Claro Órion:\n\n` +
+        `• Pacote: ${items}\n` +
+        `• Investimento: ${brl(total)}/mês (apenas ${brl(daily)} por dia)\n` +
+        `• Benefício extra: ${bonus}\n\n` +
+        `Posso pré-aprovar essa condição no sistema para garantirmos hoje?`;
+    }
+
+    function renderObjections() {
+      const q = document.getElementById('obj-search').value.trim().toLowerCase();
+      const list = DEFAULT_OBJECTIONS.filter((o) => !q || `${o.category} ${o.keywords} ${o.script}`.toLowerCase().includes(q));
+      document.getElementById('obj-grid').innerHTML = list.map((o) => `
+        <div class="glass rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div>
+            <span class="font-mono text-[10px] uppercase px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-400/30">${o.category}</span>
+            <p class="text-sm text-slate-200 leading-relaxed mt-3">${o.script}</p>
+          </div>
+          <button type="button" onclick="copyText(${o.id}, this)" class="self-start px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-cyan-400/20 border border-white/10 text-xs font-mono text-cyan-300 cursor-pointer transition-all">
+            Copiar Script
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.copyText = (id, btn) => {
+      const obj = DEFAULT_OBJECTIONS.find((o) => o.id === id);
+      if (!obj) return;
+      navigator.clipboard?.writeText(obj.script).catch(() => {});
+      btn.textContent = '✓ Copiado!';
+      setTimeout(() => { btn.textContent = 'Copiar Script'; }, 1800);
+    };
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const active = b.dataset.tab === target;
+          b.className = `tab-btn flex items-center ${b.dataset.tab === 'crm' ? 'justify-between' : ''} gap-2.5 text-left px-3.5 py-2.5 rounded-xl text-xs border transition-all cursor-pointer ${
+            active ? 'bg-cyan-500/15 border-cyan-400/40 text-white font-semibold' : 'border-transparent text-slate-300 hover:bg-white/[0.04] font-medium'
+          }`;
+        });
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== `tab-${target}`));
+      });
+    });
+
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      sendMessage(inp.value);
+      inp.value = '';
+    });
+    document.querySelectorAll('.quick-msg').forEach((b) => b.addEventListener('click', () => sendMessage(b.dataset.msg)));
+    document.getElementById('btn-resume-eva').addEventListener('click', () => { state.paused = false; save(); renderChat(); });
+    document.getElementById('btn-reset-chat').addEventListener('click', () => {
+      const fresh = initialState();
+      state.messages = fresh.messages;
+      state.paused = false;
+      state.score = fresh.score;
+      save();
+      renderChat();
+    });
+    document.getElementById('btn-push-to-crm').addEventListener('click', () => {
+      const nextId = state.leads.reduce((m, l) => Math.max(m, l.id), 0) + 1;
+      state.leads.unshift({
+        id: nextId,
+        name: `Lead Simulado #${nextId} (Demo)`,
+        phone: '(61) 99999-0000',
+        offer: state.offer.split('—')[0].trim(),
+        garimpo: state.garimpoRule,
+        score: state.score,
+        value: 219.8,
+        stage: 'Qualificado Eva IA'
+      });
+      save();
+      renderCRM();
+      renderKPIs();
+      document.querySelector('[data-tab="crm"]').click();
+    });
+    document.getElementById('crm-search').addEventListener('input', renderCRM);
+    document.getElementById('crm-stage-filter').addEventListener('change', renderCRM);
+    ['sim-name', 'sim-mobile', 'sim-fibra', 'sim-bonus'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderSimulator);
+      document.getElementById(id).addEventListener('change', renderSimulator);
+    });
+    document.getElementById('btn-copy-proposal').addEventListener('click', () => {
+      navigator.clipboard?.writeText(document.getElementById('sim-preview').textContent).catch(() => {});
+      const lbl = document.getElementById('copy-proposal-label');
+      lbl.textContent = '✓ Proposta Copiada!';
+      setTimeout(() => { lbl.textContent = 'Copiar Proposta em 1 Clique'; }, 1800);
+    });
+    document.getElementById('obj-search').addEventListener('input', renderObjections);
+
+    const modal = document.getElementById('modal-new-lead');
+    document.getElementById('btn-open-new-lead').addEventListener('click', () => { modal.classList.remove('hidden'); modal.classList.add('flex'); });
+    document.getElementById('btn-close-lead-modal').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+    document.getElementById('form-new-lead').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nextId = state.leads.reduce((m, l) => Math.max(m, l.id), 0) + 1;
+      state.leads.unshift({
+        id: nextId,
+        name: document.getElementById('nl-name').value.trim(),
+        phone: '(61) 99000-0000',
+        offer: document.getElementById('nl-offer').value.trim(),
+        garimpo: 'Cadastro Manual Demo',
+        score: 85,
+        value: Number(document.getElementById('nl-value').value || 0),
+        stage: 'Garimpo / Novo'
+      });
+      e.target.reset();
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      save();
+      renderCRM();
+      renderKPIs();
+    });
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      state = initialState();
+      save();
+      renderKPIs();
+      renderChat();
+      renderCRM();
+      renderSimulator();
+      renderObjections();
+    });
+
+    lucide.createIcons();
+    renderKPIs();
+    renderChat();
+    renderCRM();
+    renderSimulator();
+    renderObjections();
+  </script>
+</body>
+</html>
