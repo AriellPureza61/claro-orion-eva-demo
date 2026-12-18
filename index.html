@@ -292,12 +292,19 @@
             <div class="font-bold text-sm text-slate-900">🔧 Fluxo de Paz de Espírito — Instalações &amp; Rastreio de Comissão (24h Úteis)</div>
             <p class="text-xs text-slate-500 mt-0.5">Use os botões de confirmação para mover os cards entre as colunas do Kanban. Em caso de desistência, clique em Quebra.</p>
           </div>
-          <div class="flex flex-wrap gap-2 text-xs font-bold">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
             <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">Aguardando Instalação: <span id="inst-c1">1</span></span>
             <span class="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Aguardando Comissão: <span id="inst-c2">1</span></span>
             <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Concluídos: <span id="inst-c3">3</span></span>
+            <button id="btn-new-inst" type="button" class="px-3 py-1.5 rounded-xl bg-[#DA291C] text-white font-bold cursor-pointer">+ Nova Instalação</button>
           </div>
         </div>
+        <form id="form-inst" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs grid sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-3"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">CLIENTE *</label><input id="ni-name" type="text" required placeholder="Nome do cliente" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs" /></div>
+          <div class="sm:col-span-3"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">TELEFONE *</label><input id="ni-phone" type="text" required placeholder="(61) 99999-0000" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs" /></div>
+          <div class="sm:col-span-4"><label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">PACOTE / VALOR *</label><input id="ni-pkg" type="text" required placeholder="Ex: Fibra 500M + Pós 50GB · R$ 149,80/mês" class="w-full h-9 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs" /></div>
+          <div class="sm:col-span-2"><button type="submit" class="w-full h-9 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">Agendar</button></div>
+        </form>
 
         <div class="grid lg:grid-cols-3 gap-4">
           <!-- Col 1 Orange -->
@@ -380,22 +387,37 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <h2 class="font-bold text-sm text-slate-800">Padrões Cadastrados (<span id="tpl-count">5</span>)</h2>
           <div class="flex gap-2">
-            <button type="button" onclick="showToast('Variáveis: [Nome], [Benefícios], [Valor], [Custo diário]')" class="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">+ Gerenciar Variáveis</button>
-            <button type="button" onclick="showToast('Use o Gerador de Propostas para testar e editar qualquer script.')" class="px-3.5 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">+ Novo Padrão</button>
+            <button type="button" onclick="showToast('Variáveis suportadas: [Nome], [Benefícios], [Valor], [Custo diário]')" class="px-3.5 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold cursor-pointer">Variáveis Dinâmicas</button>
+            <button id="btn-toggle-tpl-form" type="button" class="px-3.5 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">+ Novo Padrão</button>
           </div>
         </div>
+        <form id="form-tpl" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+          <input id="nt-title" type="text" required placeholder="Título do script (ex: Abordagem Pós-Venda)" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm" />
+          <textarea id="nt-body" rows="3" required placeholder="Texto com [Nome], [Benefícios], [Valor], [Custo diário]..." class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="document.getElementById('form-tpl').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">Salvar Padrão</button>
+          </div>
+        </form>
         <div id="templates-list" class="space-y-3"></div>
       </section>
 
       <!-- ==================== 6. QUEBRA DE OBJEÇÕES ==================== -->
       <section id="view-objections" class="view-section hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="text-xs text-slate-500">Para cadastrar várias de uma vez, importe um Excel: título na coluna A e resposta na coluna B.</p>
+          <div id="obj-cats" class="flex flex-wrap gap-1.5"></div>
           <div class="flex gap-2">
-            <button type="button" onclick="showToast('Importação Excel disponível no modo completo.')" class="px-3.5 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-bold cursor-pointer">Importar Excel</button>
-            <button type="button" onclick="showToast('Todas as objeções padrão já estão carregadas para teste.')" class="px-3.5 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">+ Nova Objeção</button>
+            <button id="btn-toggle-obj-form" type="button" class="px-3.5 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">+ Nova Objeção</button>
           </div>
         </div>
+        <form id="form-obj" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+          <input id="no-cat" type="text" required placeholder="Categoria (ex: FIDELIDADE/MULTA, FINANCEIRA, CONCORRÊNCIA)" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm uppercase" />
+          <textarea id="no-text" rows="3" required placeholder="Argumento / resposta de quebra de objeção..." class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="document.getElementById('form-obj').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">Salvar Objeção</button>
+          </div>
+        </form>
         <div id="objections-list" class="space-y-3"></div>
       </section>
 
@@ -411,7 +433,7 @@
             <h2 id="pricing-heading" class="font-bold text-purple-900 text-base">Planos Móveis (Controle e Pós)</h2>
             <div class="flex items-center gap-2">
               <span class="px-3 py-1.5 rounded-xl bg-white border border-purple-200 text-xs font-bold text-purple-900">Valor Dependente Extra (R$): 49,90</span>
-              <button type="button" onclick="showToast('Tabela de preços ilustrativa editável localmente.')" class="px-3.5 py-2 rounded-xl bg-[#7C3AED] text-white text-xs font-bold cursor-pointer">+ Novo Plano</button>
+              <button id="btn-add-plan" type="button" class="px-3.5 py-2 rounded-xl bg-[#7C3AED] text-white text-xs font-bold cursor-pointer">+ Novo Plano</button>
             </div>
           </div>
           <div id="pricing-cards" class="space-y-3"></div>
@@ -428,33 +450,39 @@
           <p class="text-xs text-slate-500">Passo 1 enviado → Aguardando Retorno | Cliente respondeu → Em Negociação | Pediu SAIR → Sem Interesse</p>
           <div class="flex flex-wrap gap-2 text-[11px] font-bold">
             <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 border border-purple-200">Modo Teste: Trava 15d Simulada</span>
-            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">Enviados hoje: 12 / 45</span>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Links Passo 2: 4</span>
-            <span class="px-2.5 py-1 rounded-lg bg-red-50 text-[#DA291C] border border-red-200">Blacklist (SAIR): 1</span>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">Enviados hoje: <span id="disp-sent-count">0</span> / 45</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Na Fila: <span id="disp-queue-count">0</span></span>
+            <span id="disp-chip-badge" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Chip Simulado: Conectado</span>
           </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
-          <div class="flex items-center gap-2 text-xs font-bold text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Sessão Simulada do Chip de Disparo Conectada</div>
-          <button type="button" onclick="showToast('Chip demonstrativo já conectado no modo simulação!')" class="px-4 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">Gerar QR Code do Chip de Disparo</button>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
-          <div class="font-bold text-sm text-slate-900">1. Importar do CRM Órion ou Adicionar Número Teste</div>
+          <div class="font-bold text-sm text-slate-900">1. Importar do CRM Órion &amp; Escolher Segmento</div>
           <div class="flex flex-wrap gap-2">
-            <select class="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold flex-1 min-w-[220px]">
-              <option>Todos Ativos do CRM (exceto Venda Fechada / Sem Interesse)</option>
-              <option>Apenas Lead Novo</option>
-              <option>Aguardando Retorno</option>
+            <select id="disp-filter" class="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold flex-1 min-w-[220px]">
+              <option value="all">Todos Ativos do CRM (exceto Venda Fechada)</option>
+              <option value="Lead Novo">Apenas Lead Novo</option>
+              <option value="Aguardando Retorno">Aguardando Retorno</option>
+              <option value="Negociação">Negociação</option>
             </select>
-            <button type="button" onclick="showToast('6 contatos ilustrativos carregados na fila de disparo!')" class="px-4 h-10 rounded-xl bg-[#0F172A] text-white text-xs font-bold cursor-pointer">Importar do CRM Órion</button>
+            <button id="btn-disp-import" type="button" class="px-4 h-10 rounded-xl bg-[#0F172A] text-white text-xs font-bold cursor-pointer">Importar do CRM Órion</button>
           </div>
-          <div class="font-bold text-sm text-slate-900 pt-2">2. Configurar Oferta e Blindagem Anti-Ban</div>
-          <div class="grid sm:grid-cols-3 gap-3 text-xs">
-            <div class="p-4 rounded-xl border-2 border-[#DA291C] bg-red-50/40"><div class="font-bold text-slate-900">🏠 Somente Internet Residencial</div><div class="text-slate-500 mt-1">3 contatos elegíveis</div></div>
-            <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300"><div class="font-bold text-slate-900">📱 Somente Aparelho c/ Desconto</div><div class="text-slate-500 mt-1">2 contatos elegíveis</div></div>
-            <div class="p-4 rounded-xl border border-slate-200 hover:border-slate-300"><div class="font-bold text-slate-900">📢 Oferta para Todos</div><div class="text-slate-500 mt-1">6 contatos elegíveis</div></div>
+          <div id="disp-segments" class="grid sm:grid-cols-3 gap-3 text-xs">
+            <button type="button" data-seg="net" class="disp-seg-btn text-left p-4 rounded-xl border-2 border-[#DA291C] bg-red-50/40 cursor-pointer"><div class="font-bold text-slate-900">🏠 Somente Internet Residencial</div><div class="text-slate-500 mt-1">Oferta Fibra 500M / 1 Giga</div></button>
+            <button type="button" data-seg="cel" class="disp-seg-btn text-left p-4 rounded-xl border border-slate-200 hover:border-slate-300 cursor-pointer"><div class="font-bold text-slate-900">📱 Somente Aparelho c/ Desconto</div><div class="text-slate-500 mt-1">Portabilidade + Smartphone 5G</div></button>
+            <button type="button" data-seg="all" class="disp-seg-btn text-left p-4 rounded-xl border border-slate-200 hover:border-slate-300 cursor-pointer"><div class="font-bold text-slate-900">📢 Oferta Combo Multi</div><div class="text-slate-500 mt-1">Fibra + TV+ Box + Móvel</div></button>
           </div>
+
+          <div class="space-y-2 pt-2">
+            <label class="block text-[10px] font-bold uppercase text-slate-500">2. Mensagem da Campanha (Passo 1)</label>
+            <textarea id="disp-msg" rows="2" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">Olá [Nome]! Liberamos uma condição especial de Fibra Wi-Fi 6 + bônus na Claro hoje. Posso te enviar a simulação personalizada?</textarea>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-disp-start" type="button" class="px-4 py-2 rounded-xl bg-[#25D366] text-slate-950 text-xs font-extrabold cursor-pointer">▶ Disparar Simulação na Fila</button>
+              <button id="btn-disp-clear" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">Limpar Fila</button>
+            </div>
+          </div>
+
+          <div id="disp-queue" class="space-y-2"></div>
         </div>
       </section>
 
@@ -469,38 +497,31 @@
             <p class="text-xs text-slate-400 mt-1">Monitora orçamentos parados (&gt;48h) e clientes ativos nas janelas de 6, 12 e 24 meses com fila anti-ban.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="showToast('Modo Simulação ativo — nenhum disparo real enviado.')" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-black cursor-pointer">Simulação Ativa</button>
-            <button type="button" onclick="showToast('Varredura simulada executada com sucesso!')" class="px-3.5 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">Simular Fila Agora (3)</button>
+            <button id="btn-garimpo-restore" type="button" class="px-3.5 py-2 rounded-xl bg-slate-700 text-white text-xs font-bold cursor-pointer">Restaurar Dispensados</button>
+            <button id="btn-garimpo-scan" type="button" class="px-3.5 py-2 rounded-xl bg-[#DA291C] text-white text-xs font-bold cursor-pointer">Varrer Base Agora</button>
           </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
           <div class="text-[11px] font-bold uppercase text-slate-500 mb-3">PARÂMETROS DE REGRAS &amp; SEGURANÇA ANTI-BAN</div>
           <div class="grid grid-cols-2 md:grid-cols-6 gap-3 items-end text-xs">
-            <div><label class="text-[10px] text-slate-500 font-semibold">Orçamento Parado (h)</label><input type="number" value="48" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
-            <div><label class="text-[10px] text-slate-500 font-semibold">Cooldown Envios (h)</label><input type="number" value="48" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
-            <div><label class="text-[10px] text-slate-500 font-semibold">Tolerância Janela (d)</label><input type="number" value="5" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
-            <div><label class="text-[10px] text-slate-500 font-semibold">Limite Diário</label><input type="number" value="30" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
-            <div><label class="text-[10px] text-slate-500 font-semibold">Delay Mín / Máx (s)</label><input type="text" value="15 / 45" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
-            <button type="button" onclick="showToast('Parâmetros salvos no modo simulação!')" class="h-9 rounded-lg bg-[#0F172A] text-white font-bold cursor-pointer">Salvar &amp; Recalcular</button>
+            <div><label class="text-[10px] text-slate-500 font-semibold">Orçamento Parado (h)</label><input id="gc-hours" type="number" value="48" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] text-slate-500 font-semibold">Cooldown Envios (h)</label><input id="gc-cool" type="number" value="48" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] text-slate-500 font-semibold">Tolerância Janela (d)</label><input id="gc-tol" type="number" value="5" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] text-slate-500 font-semibold">Limite Diário</label><input id="gc-limit" type="number" value="30" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] text-slate-500 font-semibold">Delay Mín / Máx (s)</label><input id="gc-delay" type="text" value="15 / 45" class="w-full h-9 px-3 mt-1 rounded-lg border border-slate-200" /></div>
+            <button id="btn-garimpo-save" type="button" class="h-9 rounded-lg bg-[#0F172A] text-white font-bold cursor-pointer">Salvar &amp; Recalcular</button>
           </div>
         </div>
 
         <div class="grid lg:grid-cols-2 gap-4">
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
-            <div class="font-bold text-sm text-slate-900">Candidatos Identificados na Base (3)</div>
+            <div class="font-bold text-sm text-slate-900">Candidatos Identificados na Base (<span id="garimpo-count">0</span>)</div>
             <div id="garimpo-candidates" class="space-y-2.5"></div>
           </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
-            <div class="font-bold text-sm text-slate-900">Rastreabilidade de Disparos (2)</div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-              <div class="font-bold text-slate-800">Carlos Henrique (Demo) · Orçamento &gt; 48h</div>
-              <div class="text-slate-500 mt-0.5">Simulação registrada · Retorno agendado com Eva V2</div>
-            </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-              <div class="font-bold text-slate-800">Renata Azevedo (Demo) · Base 12 Meses (Anti-Churn)</div>
-              <div class="text-slate-500 mt-0.5">Oferta de upgrade Wi-Fi 6 + desconto preparada</div>
-            </div>
+            <div class="font-bold text-sm text-slate-900">Rastreabilidade de Disparos (<span id="garimpo-log-count">0</span>)</div>
+            <div id="garimpo-logs" class="space-y-2.5"></div>
           </div>
         </div>
       </section>
@@ -573,10 +594,10 @@
               <div><div class="text-[10px] font-bold uppercase text-blue-600">PROPOSTAS ENVIADAS</div><div id="rep-props" class="text-2xl font-black text-blue-600">4</div></div>
             </div>
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col items-center gap-3">
-              <div class="w-28 h-28 rounded-full" style="background: conic-gradient(#10B981 0% 38%, #F43F5E 38% 100%);"></div>
+              <div id="rep-pie" class="w-28 h-28 rounded-full" style="background: conic-gradient(#10B981 0% 38%, #F43F5E 38% 100%);"></div>
               <div class="w-full text-xs space-y-1">
-                <div class="flex justify-between"><span class="text-emerald-700 font-semibold">● Vendas Fechadas</span><span class="font-bold">38%</span></div>
-                <div class="flex justify-between"><span class="text-rose-600 font-semibold">● Em Funil / Outros</span><span class="font-bold">62%</span></div>
+                <div class="flex justify-between"><span class="text-emerald-700 font-semibold">● Vendas Fechadas</span><span id="rep-pct-win" class="font-bold">38%</span></div>
+                <div class="flex justify-between"><span class="text-rose-600 font-semibold">● Em Funil / Outros</span><span id="rep-pct-open" class="font-bold">62%</span></div>
               </div>
             </div>
           </div>
@@ -611,8 +632,12 @@
           <button id="btn-download-backup" type="button" class="w-full py-3 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold cursor-pointer">
             ⬇ Baixar Arquivo de Backup (.json)
           </button>
-          <div class="pt-3 border-t border-slate-100 space-y-2">
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
             <div class="font-bold text-sm text-slate-900">Restaurar Backup</div>
+            <label class="block w-full py-2.5 px-4 rounded-xl border border-dashed border-slate-300 text-center text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+              ⬆ Importar Arquivo JSON
+              <input id="inp-restore-backup" type="file" accept=".json,application/json" class="hidden" />
+            </label>
             <button type="button" onclick="document.getElementById('btn-reset-demo').click()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
               Restaurar Base Ilustrativa Padrão
             </button>
@@ -701,6 +726,24 @@
         goldOnly: false,
         evaPaused: false,
         pricingCat: 'cel',
+        objFilter: 'TODAS',
+        dispSegment: 'net',
+        dispSent: 12,
+        dispQueue: [],
+        templates: JSON.parse(JSON.stringify(TEMPLATES)),
+        objections: JSON.parse(JSON.stringify(OBJECTIONS)),
+        plans: JSON.parse(JSON.stringify(PLANS)),
+        garimpoConfig: { hours: 48, cool: 48, tol: 5, limit: 30, delay: '15 / 45' },
+        garimpoCandidates: [
+          { id: 1, name: 'Carlos Henrique (Demo)', win: 'Orçamento > 48h', note: 'Simulou Combo 1 Giga + TV+ Box' },
+          { id: 2, name: 'Renata Azevedo (Demo)', win: 'Base 12 Meses (Anti-Churn)', note: 'Elegível a desconto retenção' },
+          { id: 3, name: 'Rodrigo Silva (Demo)', win: 'Base 6 Meses (Upgrade)', note: 'Carência de smartphone encerrada' }
+        ],
+        garimpoDismissed: [],
+        garimpoLogs: [
+          { title: 'Carlos Henrique (Demo) · Orçamento > 48h', detail: 'Simulação registrada · Retorno agendado com Eva V2' },
+          { title: 'Renata Azevedo (Demo) · Base 12 Meses (Anti-Churn)', detail: 'Oferta de upgrade Wi-Fi 6 + desconto preparada' }
+        ],
         clients: [
           { id: 1, name: 'Rodrigo Silva (Demo)', phone: '(61) 99116-0001', ret: 'Hoje', status: 'Venda Fechada', gold: true, hotToday: true, tag: 'PÓS-VENDA / INDICAÇÃO' },
           { id: 2, name: 'Carlos Henrique (Demo)', phone: '(61) 99172-0002', ret: '04/12/2026', status: 'Venda Fechada', gold: true },
@@ -824,16 +867,47 @@
         return `
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
             <div class="flex justify-between text-xs font-bold text-slate-700"><span>${st}</span><span>${items.length}</span></div>
-            ${items.map((c) => `<div class="bg-white p-3 rounded-xl border border-slate-200 text-xs space-y-1"><div class="font-bold text-slate-900">${c.gold ? '⭐ ' : ''}${c.name}</div><div class="text-slate-500">${c.phone}</div></div>`).join('') || '<div class="text-xs text-slate-400 py-3 text-center">Vazio</div>'}
+            ${items.map((c) => `
+              <div class="bg-white p-3 rounded-xl border border-slate-200 text-xs space-y-2 shadow-2xs">
+                <div class="flex items-center justify-between gap-1">
+                  <div class="font-bold text-slate-900">${c.gold ? '⭐ ' : ''}${c.name}</div>
+                  <button type="button" onclick="toggleGold(${c.id})" class="text-slate-400 hover:text-amber-500 cursor-pointer">${c.gold ? '★' : '☆'}</button>
+                </div>
+                <div class="text-slate-500 tabular-nums">${c.phone}</div>
+                <select onchange="changeStatus(${c.id}, this.value)" class="w-full px-2 py-1 rounded-lg text-[11px] font-bold border ${statusClass(c.status)} cursor-pointer">
+                  ${STATUS_LIST.slice(1).map((s) => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+                <div class="flex gap-1.5 pt-0.5">
+                  <button type="button" onclick="setView('messages')" class="flex-1 py-1 rounded-lg bg-purple-50 text-purple-700 font-bold text-[10px] cursor-pointer">Proposta</button>
+                  <button type="button" onclick="setView('eva')" class="flex-1 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[10px] cursor-pointer">Eva IA</button>
+                </div>
+              </div>
+            `).join('') || '<div class="text-xs text-slate-400 py-3 text-center">Vazio</div>'}
           </div>
         `;
       }).join('');
 
       // Sync Proposal Lead select
       document.getElementById('prop-lead').innerHTML = state.clients.map((c) => `<option value="${c.name}">${c.name} — ${c.phone}</option>`).join('');
-      document.getElementById('rep-total').textContent = state.clients.length;
-      document.getElementById('rep-closed').textContent = state.clients.filter((c) => c.status === 'Venda Fechada').length;
+      renderReports();
       lucide.createIcons();
+    }
+
+    function renderReports() {
+      const total = state.clients.length;
+      const closed = state.clients.filter((c) => c.status === 'Venda Fechada' || c.status === 'Cliente Ativo').length;
+      const props = state.clients.filter((c) => ['Negociação', 'Aguardando Retorno', 'Lead Qualificado'].includes(c.status)).length;
+      const pctWin = total ? Math.round((closed / total) * 100) : 0;
+      const pctOpen = 100 - pctWin;
+      document.getElementById('rep-total').textContent = total;
+      document.getElementById('rep-closed').textContent = closed;
+      document.getElementById('rep-props').textContent = props;
+      const pie = document.getElementById('rep-pie');
+      if (pie) pie.style.background = `conic-gradient(#10B981 0% ${pctWin}%, #F43F5E ${pctWin}% 100%)`;
+      const pw = document.getElementById('rep-pct-win');
+      const po = document.getElementById('rep-pct-open');
+      if (pw) pw.textContent = `${pctWin}%`;
+      if (po) po.textContent = `${pctOpen}%`;
     }
 
     window.setStatusFilter = (s) => { state.statusFilter = s; renderClients(); };
@@ -854,7 +928,8 @@
       const ben = parts.join(' + ') || 'Pacote Personalizado';
       document.getElementById('prop-total').textContent = brl(total);
       const tplIdx = Number(document.getElementById('prop-template').value || 0);
-      const tpl = TEMPLATES[tplIdx]?.body || TEMPLATES[0].body;
+      const tpls = state.templates || TEMPLATES;
+      const tpl = tpls[tplIdx]?.body || tpls[0]?.body || '';
       document.getElementById('prop-text').value = tpl
         .replace(/\[Nome\]/g, lead)
         .replace(/\[Benefícios\]/g, ben)
@@ -933,55 +1008,125 @@
     window.delChk = (id) => { state.checklist = state.checklist.filter((x) => x.id !== id); save(); renderChecklist(); };
 
     function renderTemplates() {
-      document.getElementById('tpl-count').textContent = TEMPLATES.length;
-      document.getElementById('prop-template').innerHTML = TEMPLATES.map((t, i) => `<option value="${i}">${t.title}</option>`).join('');
-      document.getElementById('templates-list').innerHTML = TEMPLATES.map((t) => `
+      const tpls = state.templates || TEMPLATES;
+      document.getElementById('tpl-count').textContent = tpls.length;
+      document.getElementById('prop-template').innerHTML = tpls.map((t, i) => `<option value="${i}">${t.title}</option>`).join('');
+      document.getElementById('templates-list').innerHTML = tpls.map((t, i) => `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-2">
-          <div class="font-bold text-sm text-slate-900 pb-2 border-b border-slate-100">${t.title}</div>
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <div class="font-bold text-sm text-slate-900">${t.title}</div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="copyTemplate(${i})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">Copiar</button>
+              <button type="button" onclick="delTemplate(${i})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[11px] font-bold text-[#DA291C] cursor-pointer">Excluir</button>
+            </div>
+          </div>
           <p class="text-xs sm:text-sm text-slate-600 whitespace-pre-line leading-relaxed">${t.body}</p>
         </div>
       `).join('');
     }
+    window.copyTemplate = (i) => { const t = (state.templates || TEMPLATES)[i]; if (t) { navigator.clipboard?.writeText(t.body).catch(() => {}); showToast('Script copiado!'); } };
+    window.delTemplate = (i) => { state.templates.splice(i, 1); save(); renderTemplates(); renderProposal(); showToast('Padrão removido.'); };
 
     function renderObjections() {
-      document.getElementById('objections-list').innerHTML = OBJECTIONS.map((o) => `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-2.5">
-          <span class="inline-block px-2.5 py-0.5 rounded bg-red-50 text-[#DA291C] text-[10px] font-black">${o.cat}</span>
-          <p class="text-sm text-slate-800 leading-relaxed pl-3.5 border-l-4 border-[#DA291C]">${o.text}</p>
-        </div>
+      const objs = state.objections || OBJECTIONS;
+      const cats = ['TODAS', ...new Set(objs.map((o) => o.cat))];
+      document.getElementById('obj-cats').innerHTML = cats.map((c) => `
+        <button type="button" onclick="setObjFilter('${c}')" class="px-3 py-1.5 rounded-full text-[11px] font-bold cursor-pointer ${state.objFilter === c ? 'bg-[#0F172A] text-white' : 'bg-white border border-slate-200 text-slate-600'}">${c}</button>
       `).join('');
+      const filtered = state.objFilter === 'TODAS' ? objs : objs.filter((o) => o.cat === state.objFilter);
+      document.getElementById('objections-list').innerHTML = filtered.map((o, idx) => {
+        const realIdx = objs.indexOf(o);
+        return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-red-50 text-[#DA291C] text-[10px] font-black">${o.cat}</span>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="copyObj(${realIdx})" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer">Copiar Resposta</button>
+              <button type="button" onclick="delObj(${realIdx})" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-[11px] font-bold text-[#DA291C] cursor-pointer">Excluir</button>
+            </div>
+          </div>
+          <p class="text-sm text-slate-800 leading-relaxed pl-3.5 border-l-4 border-[#DA291C]">${o.text}</p>
+        </div>`;
+      }).join('');
     }
+    window.setObjFilter = (c) => { state.objFilter = c; renderObjections(); };
+    window.copyObj = (i) => { const o = state.objections[i]; if (o) { navigator.clipboard?.writeText(o.text).catch(() => {}); showToast('Argumento copiado!'); } };
+    window.delObj = (i) => { state.objections.splice(i, 1); save(); renderObjections(); showToast('Objeção removida.'); };
 
     function renderPricing() {
       const titles = { cel: 'Planos Móveis (Controle e Pós)', net: 'Planos Internet Fibra', tv: 'Planos TV Box & Streaming' };
       document.getElementById('pricing-heading').textContent = titles[state.pricingCat];
-      document.getElementById('pricing-cards').innerHTML = PLANS[state.pricingCat].map((p) => `
+      const list = (state.plans || PLANS)[state.pricingCat] || [];
+      document.getElementById('pricing-cards').innerHTML = list.map((p, i) => `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
           <div class="grid sm:grid-cols-5 gap-3 text-xs">
-            <div><label class="text-[10px] font-bold text-slate-400">NOME</label><input type="text" value="${p.name}" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200 font-semibold" /></div>
-            <div><label class="text-[10px] font-bold text-slate-400">TIPO</label><input type="text" value="${p.type}" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200" /></div>
-            <div><label class="text-[10px] font-bold text-slate-400">GIGAS</label><input type="text" value="${p.gigas}" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200" /></div>
-            <div><label class="text-[10px] font-bold text-slate-400">AVULSO (R$)</label><input type="text" value="${p.avulso}" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200" /></div>
-            <div><label class="text-[10px] font-bold text-slate-400">COMBO (R$)</label><input type="text" value="${p.combo}" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200 font-bold text-emerald-700" /></div>
+            <div><label class="text-[10px] font-bold text-slate-400">NOME</label><input type="text" value="${p.name}" onchange="updPlan(${i},'name',this.value)" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200 font-semibold" /></div>
+            <div><label class="text-[10px] font-bold text-slate-400">TIPO</label><input type="text" value="${p.type}" onchange="updPlan(${i},'type',this.value)" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] font-bold text-slate-400">GIGAS</label><input type="text" value="${p.gigas}" onchange="updPlan(${i},'gigas',this.value)" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] font-bold text-slate-400">AVULSO (R$)</label><input type="text" value="${p.avulso}" onchange="updPlan(${i},'avulso',this.value)" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200" /></div>
+            <div><label class="text-[10px] font-bold text-slate-400">COMBO (R$)</label><input type="text" value="${p.combo}" onchange="updPlan(${i},'combo',this.value)" class="w-full h-9 px-2.5 mt-1 rounded-lg border border-slate-200 font-bold text-emerald-700" /></div>
           </div>
-          <div><label class="text-[10px] font-bold text-purple-700">BENEFÍCIOS NA PROPOSTA (O QUE O CLIENTE LÊ)</label><input type="text" value="${p.ben}" class="w-full h-9 px-3 mt-1 rounded-lg bg-purple-50/60 border border-purple-200 text-xs text-slate-700" /></div>
+          <div class="flex gap-2 items-end">
+            <div class="flex-1"><label class="text-[10px] font-bold text-purple-700">BENEFÍCIOS NA PROPOSTA (O QUE O CLIENTE LÊ)</label><input type="text" value="${p.ben}" onchange="updPlan(${i},'ben',this.value)" class="w-full h-9 px-3 mt-1 rounded-lg bg-purple-50/60 border border-purple-200 text-xs text-slate-700" /></div>
+            <button type="button" onclick="delPlan(${i})" class="h-9 px-3 rounded-lg bg-red-50 text-[#DA291C] text-xs font-bold cursor-pointer">Remover</button>
+          </div>
         </div>
       `).join('');
+    }
+    window.updPlan = (i, k, v) => { state.plans[state.pricingCat][i][k] = v; save(); showToast('Plano atualizado!'); };
+    window.delPlan = (i) => { state.plans[state.pricingCat].splice(i, 1); save(); renderPricing(); showToast('Plano removido.'); };
+
+    function renderDisparador() {
+      document.getElementById('disp-sent-count').textContent = state.dispSent || 0;
+      document.getElementById('disp-queue-count').textContent = (state.dispQueue || []).length;
+      document.querySelectorAll('.disp-seg-btn').forEach((b) => {
+        const a = b.dataset.seg === state.dispSegment;
+        b.className = `disp-seg-btn text-left p-4 rounded-xl cursor-pointer ${a ? 'border-2 border-[#DA291C] bg-red-50/40' : 'border border-slate-200 hover:border-slate-300'}`;
+      });
+      document.getElementById('disp-queue').innerHTML = (state.dispQueue || []).map((q) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <div><span class="font-bold text-slate-900">${q.name}</span> · <span class="text-slate-500">${q.phone}</span></div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${q.sent ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${q.sent ? '✓ Enviado (Simulado)' : 'Na Fila'}</span>
+        </div>
+      `).join('') || '<div class="text-xs text-slate-400 text-center py-4">Clique em "Importar do CRM Órion" para carregar contatos na fila.</div>';
     }
 
     function renderGarimpo() {
-      const cands = [
-        { name: 'Carlos Henrique (Demo)', win: 'Orçamento > 48h', note: 'Simulou Combo 1 Giga + TV+ Box' },
-        { name: 'Renata Azevedo (Demo)', win: 'Base 12 Meses (Anti-Churn)', note: 'Elegível a desconto retenção' },
-        { name: 'Rodrigo Silva (Demo)', win: 'Base 6 Meses (Upgrade)', note: 'Carência de smartphone encerrada' }
-      ];
+      const cands = state.garimpoCandidates || [];
+      const logs = state.garimpoLogs || [];
+      document.getElementById('garimpo-count').textContent = cands.length;
+      document.getElementById('garimpo-log-count').textContent = logs.length;
       document.getElementById('garimpo-candidates').innerHTML = cands.map((g) => `
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
           <div><div class="font-bold text-slate-900">${g.name}</div><div class="text-slate-500">${g.win} · ${g.note}</div></div>
-          <button type="button" onclick="showToast('Simulação: Eva acionou ${g.name} no WhatsApp!')" class="px-3 py-1.5 rounded-lg bg-[#25D366] text-slate-950 font-bold cursor-pointer">Acionar</button>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" onclick="triggerGarimpo(${g.id})" class="px-3 py-1.5 rounded-lg bg-[#25D366] text-slate-950 font-bold cursor-pointer">Acionar</button>
+            <button type="button" onclick="dismissGarimpo(${g.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-bold cursor-pointer">Dispensar</button>
+          </div>
+        </div>
+      `).join('') || '<div class="text-xs text-slate-400 text-center py-4">Nenhum candidato pendente. Clique em "Varrer Base Agora".</div>';
+      document.getElementById('garimpo-logs').innerHTML = logs.map((l) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="font-bold text-slate-800">${l.title}</div>
+          <div class="text-slate-500 mt-0.5">${l.detail}</div>
         </div>
       `).join('');
     }
+    window.triggerGarimpo = (id) => {
+      const idx = state.garimpoCandidates.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const g = state.garimpoCandidates.splice(idx, 1)[0];
+      state.garimpoLogs.unshift({ title: `${g.name} · ${g.win}`, detail: 'Acionado pela Eva V2 (Simulação) agora' });
+      state.history.unshift({ title: `Garimpo acionou ${g.name} (${g.win})`, time: 'Agora mesmo' });
+      save(); renderGarimpo(); renderHistory(); showToast(`Simulação: Eva acionou ${g.name}!`);
+    };
+    window.dismissGarimpo = (id) => {
+      const idx = state.garimpoCandidates.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const g = state.garimpoCandidates.splice(idx, 1)[0];
+      state.garimpoDismissed.push(g);
+      save(); renderGarimpo(); showToast('Candidato dispensado.');
+    };
 
     function renderEva() {
       const box = document.getElementById('eva-chat');
@@ -1100,13 +1245,101 @@
       e.target.reset(); mc.classList.add('hidden'); mc.classList.remove('flex'); save(); renderClients(); showToast('Novo cliente ilustrativo cadastrado!');
     });
 
+    document.getElementById('btn-new-inst').addEventListener('click', () => document.getElementById('form-inst').classList.toggle('hidden'));
+    document.getElementById('form-inst').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.installations.unshift({ id: Date.now(), col: 1, name: document.getElementById('ni-name').value.trim(), phone: document.getElementById('ni-phone').value.trim(), pkg: document.getElementById('ni-pkg').value.trim(), when: 'Agendado agora' });
+      e.target.reset(); e.target.classList.add('hidden'); save(); renderInstallations(); showToast('Instalação agendada!');
+    });
+
+    document.getElementById('btn-toggle-tpl-form').addEventListener('click', () => document.getElementById('form-tpl').classList.toggle('hidden'));
+    document.getElementById('form-tpl').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.templates.unshift({ title: document.getElementById('nt-title').value.trim(), body: document.getElementById('nt-body').value.trim() });
+      e.target.reset(); e.target.classList.add('hidden'); save(); renderTemplates(); renderProposal(); showToast('Novo padrão salvo!');
+    });
+
+    document.getElementById('btn-toggle-obj-form').addEventListener('click', () => document.getElementById('form-obj').classList.toggle('hidden'));
+    document.getElementById('form-obj').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.objections.unshift({ cat: document.getElementById('no-cat').value.trim().toUpperCase(), text: document.getElementById('no-text').value.trim() });
+      e.target.reset(); e.target.classList.add('hidden'); save(); renderObjections(); showToast('Nova objeção salva!');
+    });
+
+    document.getElementById('btn-add-plan').addEventListener('click', () => {
+      state.plans[state.pricingCat].push({ name: 'Novo Plano', type: 'Personalizado', gigas: '100', avulso: '99,90', combo: '89,90', ben: 'Benefícios configuráveis na proposta' });
+      save(); renderPricing(); showToast('Novo plano adicionado!');
+    });
+
+    document.querySelectorAll('.disp-seg-btn').forEach((b) => b.addEventListener('click', () => { state.dispSegment = b.dataset.seg; save(); renderDisparador(); }));
+    document.getElementById('btn-disp-import').addEventListener('click', () => {
+      const f = document.getElementById('disp-filter').value;
+      const list = state.clients.filter((c) => f === 'all' ? c.status !== 'Venda Fechada' : c.status === f);
+      state.dispQueue = list.map((c) => ({ id: c.id, name: c.name, phone: c.phone, sent: false }));
+      save(); renderDisparador(); showToast(`${state.dispQueue.length} contatos importados para a fila!`);
+    });
+    document.getElementById('btn-disp-start').addEventListener('click', () => {
+      if (!state.dispQueue.length) { showToast('Importe contatos primeiro.'); return; }
+      let count = 0;
+      state.dispQueue.forEach((q) => { if (!q.sent) { q.sent = true; count++; } });
+      state.dispSent = (state.dispSent || 0) + count;
+      state.history.unshift({ title: `Disparador simulou envio para ${count} contatos`, time: 'Agora mesmo' });
+      save(); renderDisparador(); renderHistory(); showToast(`Simulação concluída: ${count} disparos registrados!`);
+    });
+    document.getElementById('btn-disp-clear').addEventListener('click', () => { state.dispQueue = []; save(); renderDisparador(); });
+
+    document.getElementById('btn-garimpo-save').addEventListener('click', () => {
+      state.garimpoConfig = {
+        hours: Number(document.getElementById('gc-hours').value || 48),
+        cool: Number(document.getElementById('gc-cool').value || 48),
+        tol: Number(document.getElementById('gc-tol').value || 5),
+        limit: Number(document.getElementById('gc-limit').value || 30),
+        delay: document.getElementById('gc-delay').value || '15 / 45'
+      };
+      save(); showToast('Parâmetros anti-ban salvos e recalculados!');
+    });
+    document.getElementById('btn-garimpo-scan').addEventListener('click', () => {
+      const existing = new Set(state.garimpoCandidates.map((c) => c.name));
+      let added = 0;
+      state.clients.forEach((c) => {
+        if (!existing.has(c.name) && c.status !== 'Venda Fechada') {
+          state.garimpoCandidates.push({ id: Date.now() + Math.random(), name: c.name, win: c.status, note: 'Identificado na varredura manual' });
+          added++;
+        }
+      });
+      save(); renderGarimpo(); showToast(`Varredura concluída: ${added} novos candidatos encontrados!`);
+    });
+    document.getElementById('btn-garimpo-restore').addEventListener('click', () => {
+      if (!state.garimpoDismissed.length) { showToast('Nenhum candidato dispensado para restaurar.'); return; }
+      state.garimpoCandidates.push(...state.garimpoDismissed);
+      state.garimpoDismissed = [];
+      save(); renderGarimpo(); showToast('Candidatos dispensados restaurados!');
+    });
+
+    document.getElementById('inp-restore-backup').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed && Array.isArray(parsed.clients)) {
+            state = parsed; save();
+            renderTemplates(); renderClients(); renderProposal(); renderInstallations(); renderChecklist(); renderObjections(); renderPricing(); renderDisparador(); renderGarimpo(); renderEva(); renderHistory();
+            showToast('Backup JSON restaurado com sucesso!');
+          } else { showToast('Arquivo JSON inválido.'); }
+        } catch { showToast('Erro ao ler arquivo JSON.'); }
+      };
+      r.readAsText(file);
+    });
+
     document.getElementById('btn-download-backup').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'orion-demo-backup.json'; a.click();
       showToast('Backup JSON baixado!');
     });
     document.getElementById('btn-reset-demo').addEventListener('click', () => {
-      state = initialState(); save(); renderClients(); renderProposal(); renderInstallations(); renderChecklist(); renderEva(); renderHistory(); showToast('Demo restaurada!');
+      state = initialState(); save(); renderTemplates(); renderClients(); renderProposal(); renderInstallations(); renderChecklist(); renderObjections(); renderPricing(); renderDisparador(); renderGarimpo(); renderEva(); renderHistory(); showToast('Demo restaurada!');
     });
 
     renderTemplates();
@@ -1116,6 +1349,7 @@
     renderChecklist();
     renderObjections();
     renderPricing();
+    renderDisparador();
     renderGarimpo();
     renderEva();
     renderHistory();
